@@ -1,4 +1,5 @@
 import json
+from html.parser import HTMLParser
 
 import pytest
 
@@ -13,6 +14,24 @@ def client(tmp_path):
     seed(path)
     app.config.update(TESTING=True, DATABASE=path)
     return app.test_client()
+
+
+class InterestChoices(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.categories = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "input" and attributes.get("name") == "interests":
+            self.categories.append(attributes["value"])
+
+
+def test_planner_offers_each_guide_category_once(client):
+    choices = InterestChoices()
+    choices.feed(client.get("/").get_data(as_text=True))
+    categories = {place["category"] for place in client.get("/api/attractions").json}
+    assert sorted(choices.categories) == sorted(categories)
 
 
 def test_public_guide_exposes_only_flagged_places_as_gems(client):
