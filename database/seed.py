@@ -1,12 +1,11 @@
 """Load the curated guide with python -m database.seed."""
 
 import json
-import sqlite3
-from contextlib import closing
 from datetime import date
 from pathlib import Path
 
-from database import DATABASE
+from database import DATABASE, connection
+from database.migrate import migrate
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -18,9 +17,9 @@ def seed(database=DATABASE, guide=GUIDE):
     if not records or len({row["id"] for row in records}) != len(records):
         raise ValueError("Expected a nonempty guide with distinct IDs")
 
-    with closing(sqlite3.connect(database)) as db, db:
+    migrate(database)
+    with connection(database, "rw") as db:
         db.execute("BEGIN IMMEDIATE")
-        db.execute((HERE / "schema.sql").read_text(encoding="utf-8"))
         columns = [col[1] for col in db.execute("PRAGMA table_info(attractions)")]
         for row in records:
             if row.keys() != set(columns) or not all(str(v).strip() for v in row.values()):
