@@ -142,6 +142,18 @@ The current planner runs independently of these services. On December 25, 2026, 
 - [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
 
+### Phase 21 assistant tools
+
+On /assistant, use Ask for general questions or local guide searches. Find nearby services opens
+the distance search without sending coordinates to AI. Enable AI to select a tool, tap its example
+or enter your own request, then press Send. Use Copy reply for the original text. Check off tasks
+and schedule entries on this page. The assistant cannot send messages, set reminders or edit calendars.
+Switching tools resets the context for future replies. Clear chat removes visible replies and checkmarks.
+
+The optional JSON field `tool` defaults to `ask`. The other choices (`solve`, `decide`, `email`,
+`message`, `tasks`, `schedule`) require explicit `ai: true` and use the same free quota as Ask.
+They omit guide matches. If AI fails, switch to Ask for local search.
+
 ### Phase 20 assistant
 
 Open /assistant for Cairo guide matching in English or Arabic. AI is opt-in and needs a dedicated Workers Free account. Never connect a paid account, enable billing or buy credits. Use the [Workers AI REST setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) with only Workers AI Read and Edit on that account. Store the account ID and token on separate lines in ~/.tripbuddy-workers-free (mode 600, outside the project). Never commit or paste credentials into chat. Remove the file to disconnect and revoke the token in Cloudflare.

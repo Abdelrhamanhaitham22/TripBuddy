@@ -4,6 +4,8 @@ const form = document.querySelector("#chat");
 const question = document.querySelector("#question");
 const guidePlaceholder = question.placeholder;
 const ai = document.querySelector("#ai");
+const tool = document.querySelector("#tool");
+const example = document.querySelector("#example");
 const thread = document.querySelector("#thread");
 const notice = form.querySelector("[role=status]");
 const labels = {
@@ -28,14 +30,55 @@ function bubble(label, text, places = []) {
     link.textContent = place.name + " · " + place.area;
     box.append(link);
   }
-  thread.append(box);
-  thread.scrollTop = thread.scrollHeight;
+  return box;
+}
+
+function checklist(box, text) {
+  box.querySelector("p").remove();
+  for (const task of text.split(/\r?\n/).map(line => line.trim()).filter(Boolean)) {
+    const row = document.createElement("label");
+    row.dir = "auto";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    row.append(check, task);
+    box.append(row);
+  }
+}
+
+function addCopyButton(box, text) {
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Copy reply";
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      notice.textContent = "Reply copied.";
+    } catch (error) {
+      if (!(error instanceof DOMException || error instanceof TypeError)) throw error;
+      notice.textContent = "Select the reply text to copy it manually.";
+    }
+  });
+  box.append(copy);
+}
+
+function replyLabel(mode, selected) {
+  if (selected === "ask") return labels[mode];
+  if (mode === "ai") return labels.ai + " · " + tool.selectedOptions[0].text;
+  return mode === "limited" ? "AI limit reached · Try again in 15 minutes" : "AI unavailable";
 }
 
 function showReply(prompt, answer) {
-  bubble("You", prompt);
-  bubble(labels[answer.mode], answer.reply, answer.places);
-  if (answer.mode === "ai") exchanges = [...exchanges.slice(-2), prompt, answer.reply];
+  thread.append(bubble("You", prompt));
+  const selected = tool?.value ?? "ask";
+  const label = replyLabel(answer.mode, selected);
+  const box = bubble(label, answer.reply, answer.places);
+  if (answer.mode === "ai") {
+    exchanges = [...exchanges.slice(-2), prompt, answer.reply];
+    if (["tasks", "schedule"].includes(selected)) checklist(box, answer.reply);
+    addCopyButton(box, answer.reply);
+  }
+  thread.append(box);
+  thread.scrollTop = box.offsetTop - thread.offsetTop;
   question.value = "";
   notice.textContent = "";
 }
@@ -44,7 +87,8 @@ async function send(prompt) {
   for (const control of form.elements) control.disabled = true;
   notice.textContent = "Looking into it…";
   const consent = ai?.checked ?? false;
-  const payload = {question: prompt, ai: consent, history: consent ? exchanges : []};
+  const payload = {question: prompt, ai: consent, history: consent ? exchanges : [],
+                   tool: consent ? tool.value : "ask"};
   try {
     const response = await fetch(form.action, {
       method: "POST",
@@ -69,17 +113,29 @@ form.addEventListener("submit", event => {
   else notice.textContent = "Enter a question first.";
 });
 
-for (const idea of document.querySelectorAll("#ideas button")) {
+for (const idea of document.querySelectorAll("#ideas button, #example")) {
   idea.addEventListener("click", () => {
     question.value = idea.textContent;
     question.focus();
   });
 }
 
-ai?.addEventListener("change", () => {
+function chooseTool() {
   exchanges = [];
-  question.placeholder = ai.checked ? "Ask anything or draft a message…" : guidePlaceholder;
-});
+  if (!ai.checked) tool.value = "ask";
+  document.querySelector("#tool-picker").hidden = !ai.checked;
+  const ask = tool.value === "ask";
+  document.querySelector("#ideas").hidden = !ask;
+  example.hidden = ask;
+  example.textContent = tool.selectedOptions[0].dataset.example;
+  question.placeholder = ai.checked ? example.textContent : guidePlaceholder;
+}
+
+if (ai) {
+  ai.addEventListener("change", chooseTool);
+  tool.addEventListener("change", chooseTool);
+  chooseTool();
+}
 
 document.querySelector("#clear").addEventListener("click", () => {
   exchanges = [];

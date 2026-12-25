@@ -13,6 +13,15 @@
     {% if connected %}
       <label><input type="checkbox" id="ai"> Use Cloudflare AI for general questions, drafts and planning</label>
       <small>With AI on, your question and up to two previous AI exchanges go to Cloudflare. Avoid sensitive details. Check important answers.</small>
+      <label id="tool-picker" hidden>Assistant tool
+        <select id="tool">
+          <option value="ask" data-example="Ask anything or find a service in Cairo…">Ask</option>
+          {% for key, tool in tools.items() %}
+            <option value="{{ key }}" data-example="{{ tool.example }}">{{ tool.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <small>Enable AI for checklists, schedules, writing and decision tools. Nothing is sent on your behalf or added to a calendar.</small>
     {% else %}
       <strong>Cairo guide only · AI is offline</strong>
     {% endif %}
@@ -20,8 +29,11 @@
     <div id="ideas">
       <button type="button">Free attractions</button>
       <button type="button">Hidden gems</button>
+      <button type="button">Pharmacies</button>
       <button type="button" lang="ar" dir="rtl">فنادق في القاهرة</button>
+      <a href="{{ url_for('nearby') }}">Find nearby services</a>
     </div>
+    <button type="button" id="example" hidden></button>
     <label for="question">Ask a question</label>
     <textarea id="question" dir="auto" maxlength="800" rows="3" required placeholder="Search Cairo by name or type of place…"></textarea>
     <div class="actions">
