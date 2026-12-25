@@ -40,7 +40,22 @@ def accounts(db):
     db.execute("CREATE INDEX attempts_expiry ON auth_attempts(expires)")
 
 
-MIGRATIONS = (initial_schema, guide_visibility, accounts)
+def profiles(db):
+    db.execute("""CREATE TABLE profiles (
+        user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        display_name TEXT NOT NULL,
+        avatar TEXT NOT NULL,
+        bio TEXT NOT NULL,
+        published INTEGER NOT NULL CHECK(published IN (0,1)),
+        budget INTEGER NOT NULL CHECK(budget >= 0),
+        interests TEXT NOT NULL,
+        transport TEXT NOT NULL,
+        language TEXT NOT NULL,
+        currency TEXT NOT NULL
+    ) STRICT""")
+
+
+MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles)
 
 
 def migrate(path=DATABASE):

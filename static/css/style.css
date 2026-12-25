@@ -320,7 +320,7 @@ details p { margin-top: 8px; }
 .account label { display: grid; gap: 7px; }
 .account label.remember { display: flex; align-items: center; font-size: 14px; }
 .account input[type=checkbox] { accent-color: var(--teal); width: 18px; height: 18px; }
-.account input:not([type=checkbox]) {
+.account input:not([type=checkbox]), .account select, .account textarea {
   min-width: 0;
   width: 100%;
   padding: 13px;
@@ -343,3 +343,9 @@ details p { margin-top: 8px; }
   body:has(.account) header { height: 110px; justify-content: center; }
   body:has(.account) .intro { display: none; }
 }
+
+.profile-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.account .fields { margin-top: 12px; gap: 10px; }
+.account select, .account textarea { background: white; resize: vertical; }
+.account [role=status] { padding: 12px; background: var(--mint); border-radius: 10px; }
+.account input[type=checkbox] { flex: none; }
