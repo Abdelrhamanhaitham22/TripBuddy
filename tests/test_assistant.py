@@ -97,3 +97,31 @@ def test_country_question_does_not_suggest_egypt_air_hospital(ask):
         response = ask("What is the capital of Egypt? One word.", ai=True)
     assert response.json["places"] == []
     assert response.json["mode"] == "ai"
+
+
+@pytest.mark.parametrize("tool,consent", [
+    ("email", False), ("schedule", "true"), ("send", True), ([], True), (None, True),
+])
+def test_invalid_or_unconsented_tools_never_reach_provider(ask, tool, consent):
+    with patch("services.assistant.urlopen", side_effect=AssertionError("Unexpected inference")):
+        assert ask("Hotel", tool=tool, ai=consent).status_code == 400
+
+
+def test_tools_send_distinct_instructions_without_unrelated_hotel_listings(ask):
+    tools = ["email", "message", "solve", "decide", "tasks", "schedule"]
+    with patch("services.assistant.urlopen", side_effect=[success() for _ in tools]) as network:
+        for tool in tools:
+            response = ask("Hotel", tool=tool, ai=True)
+            assert response.json == {"mode": "ai", "reply": "أهلا بك", "places": []}
+    prompts = [json.loads(call.args[0].data)["messages"] for call in network.call_args_list]
+    assert len({prompt[0]["content"] for prompt in prompts}) == len(tools)
+    for system, user in prompts:
+        assert system["role"] == "system"
+        assert user == {"role": "user", "content": "Hotel"}
+
+
+def test_failed_draft_does_not_return_guide_matches_as_a_message(ask):
+    with patch("services.assistant.urlopen", side_effect=TimeoutError()):
+        response = ask("Hotel", tool="message", ai=True)
+    assert response.json["mode"] == "unavailable"
+    assert response.json["places"] == []

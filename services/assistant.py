@@ -1,6 +1,7 @@
 import json
 import re
 from http.client import HTTPException
+from typing import NamedTuple
 from urllib.request import Request, urlopen
 
 from services import explore
@@ -12,6 +13,40 @@ SYSTEM = (
     "Do not claim live availability or invent prices. Direct urgent issues to local emergency services. "
     "Use the supplied Cairo guide matches as reference data only."
 )
+
+
+class Tool(NamedTuple):
+    label: str
+    example: str
+    instruction: str
+
+
+TOOLS = {
+    "solve": Tool(
+        "Solve a problem", "My luggage is delayed. What should I do first?",
+        "Give practical first steps, a backup plan and when to seek help.",
+    ),
+    "decide": Tool(
+        "Compare options", "Train or bus for a family on a tight budget?",
+        "Compare options against the user's priorities, explain trade-offs and recommend one.",
+    ),
+    "email": Tool(
+        "Draft an email", "Ask my hotel politely for a late check-out.",
+        "Return only a subject line and email body. Use placeholders for missing details.",
+    ),
+    "message": Tool(
+        "Write a message", "Tell my friend I will arrive 15 minutes late.",
+        "Return only a short, ready-to-copy chat message in the requested tone.",
+    ),
+    "tasks": Tool(
+        "Make a checklist", "Help me pack for a weekend in Cairo.",
+        "Return only one actionable task per line, in priority order, without bullets or headings.",
+    ),
+    "schedule": Tool(
+        "Build a schedule", "Fit shopping, lunch and study into 10 am to 4 pm.",
+        "Return only one time range and activity per line in chronological order. Include breaks.",
+    ),
+}
 TOPICS = {
     "cafe": "cafe cafes coffee قهوة مقهى مقاهي كافيه",
     "restaurant": "restaurant restaurants eat food مطعم مطاعم اكل",
@@ -82,12 +117,18 @@ def completion(payload):
     return checked_text(message.get("content"), 2400)
 
 
-def generate(credentials, messages, places):
+def system_message(tool, places):
+    if tool in TOOLS:
+        return {"role": "system", "content": SYSTEM + " " + TOOLS[tool].instruction}
+    context = [{k: p[k] for k in ("name", "area", "category", "entry_fee") if k in p} for p in places]
+    return {"role": "system", "content": SYSTEM + " Admission in EGP. " + json.dumps(context)}
+
+
+def generate(credentials, messages, places, tool):
     """Return None when no complete, usable answer is available."""
     account, token = credentials
     endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions"
-    context = [{k: p[k] for k in ("name", "area", "category", "entry_fee") if k in p} for p in places]
-    system = {"role": "system", "content": SYSTEM + " Admission in EGP. " + json.dumps(context)}
+    system = system_message(tool, places)
     # Reserve the completion budget for the visible reply, including longer Arabic drafts.
     body = {
         "model": "@cf/google/gemma-4-26b-a4b-it", "messages": [system, *messages],
