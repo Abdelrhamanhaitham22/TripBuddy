@@ -76,3 +76,35 @@ def test_review_requires_a_place_and_whole_star_rating(writer, place, rating):
     response = post(writer, "/community", kind="review", place=place, rating=rating, body="Invalid")
     assert response.status_code == 400
     assert "No posts here yet" in writer.get("/community").text
+
+
+def test_place_question_gets_a_public_answer_from_another_traveler(writer):
+    assert post(writer, "/community", kind="question", place="1", body="أفضل وقت؟").status_code == 303
+    guest = writer.application.test_client()
+    feed = guest.get("/community?kind=question&place=1").text
+    path = re.search('href="(/community/questions/[0-9]+)"', feed)[1]
+    assert "أفضل وقت؟" in feed and "0 answers" in feed
+    other = writer.application.test_client()
+    login = dict(username="LocalGuide", password="a different test passphrase")
+    post(other, "/register", **login, confirm=login["password"])
+    assert post(other, "/login", **login).status_code == 303
+    assert post(other, path, body="Before <noon>").status_code == 303
+    thread = guest.get(path)
+    assert thread.cache_control.no_store and "Before &lt;noon&gt;" in thread.text
+    assert "@LocalGuide" in thread.text and "@Cairo_1" in thread.text
+    assert "Publish answer" not in thread.text and "Remove post" not in thread.text
+    assert "1 answer" in guest.get("/community").text
+    token = re.search('name="csrf_token" value="([^"]+)"', other.get(path).text)[1]
+    removal = "/community/" + path.rsplit("/", 1)[1] + "/remove"
+    assert other.post(removal, data={"csrf_token": token}).status_code == 404
+    assert "Before &lt;noon&gt;" in guest.get(path).text
+
+
+def test_tips_cannot_be_used_as_question_threads(writer):
+    post(writer, "/community", kind="tip", body="Travel early")
+    page = writer.get("/community").text
+    number = re.search('action="/community/([0-9]+)/remove"', page)[1]
+    token = re.search('name="csrf_token" value="([^"]+)"', page)[1]
+    path = f"/community/questions/{number}"
+    assert writer.get(path).status_code == 404
+    assert writer.post(path, data={"csrf_token": token, "body": "Thanks"}).status_code == 404

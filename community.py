@@ -7,7 +7,8 @@ from database.limits import reserve_attempt
 from services.explore import directory
 
 community = Blueprint("community", __name__)
-KINDS = {"experience": "Experience", "tip": "Travel tip", "recommendation": "Recommendation"}
+KINDS = {"experience": "Experience", "tip": "Travel tip", "recommendation": "Recommendation",
+         "question": "Question"}
 TOPICS = {**KINDS, "review": "Review"}
 
 
@@ -24,13 +25,16 @@ def post_number(raw):
     return int(raw)
 
 
+def page_cursor():
+    return post_number(request.args["before"]) if "before" in request.args else None
+
+
 def board(places, error=None):
     kind = request.args.get("kind", "")
     place = request.args.get("place", "")
     if (kind and kind not in TOPICS) or (place and place not in places):
         abort(400)
-    before = post_number(request.args["before"]) if "before" in request.args else None
-    entries, cursor = posts.feed(database(), kind, place, before)
+    entries, cursor = posts.feed(database(), kind, place, page_cursor())
     review = None
     if kind == "review" and place and current_user.is_authenticated:
         review = posts.own_review(database(), current_user.user_id, place)
@@ -94,3 +98,33 @@ def remove(number):
     except LookupError:
         abort(404)
     return redirect(url_for("community.page"), 303)
+
+
+def discussion(number, error=None):
+    question = posts.question(database(), number)
+    if not question:
+        abort(404)
+    place = place_options().get(question["place"]) if question["place"] else None
+    replies, cursor = posts.answers(database(), number, page_cursor())
+    return render_template("question.html", question=question, place=place,
+                           replies=replies, cursor=cursor, error=error)
+
+
+@community.get("/community/questions/<number>")
+def thread(number):
+    return discussion(post_number(number))
+
+
+@community.post("/community/questions/<number>")
+@login_required
+def reply(number):
+    question = post_number(number)
+    body = request.form.get("body", "").strip()
+    failure = posting_error(body)
+    if failure:
+        return discussion(question, failure[0]), failure[1]
+    try:
+        posts.answer(database(), current_user.user_id, question, body)
+    except LookupError:
+        abort(404)
+    return redirect(url_for("community.thread", number=question), 303)

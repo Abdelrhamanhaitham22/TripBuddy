@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_remove_post.html" import remove_post with context %}
 {% block title %}Cairo community{% endblock %}
 {% block assets %}
   <link rel="stylesheet" href="{{ asset_url('css/community.css') }}">
@@ -15,12 +16,16 @@
 <main class="community" id="content" tabindex="-1">
   <div class="kicker">{{ icon('map-pin') }} Cairo, Egypt</div>
   <h1>Community</h1>
-  <p>Share a moment from your trip, a practical tip or a place worth visiting.</p>
+  <p>Share a travel tip, review a place or <a href="{{ url_for('community.page', kind='question', place=place) }}">ask the community</a>.</p>
   {% if kind == 'review' and not place %}
     <p class="composer">Choose a place below and press Filter to write or update a review.</p>
   {% elif current_user.is_authenticated %}
     <details class="composer"{% if error %} open{% endif %}>
-      <summary>{% if kind == 'review' %}{{ 'Edit' if review else 'Write' }} your review of {{ places[place].name }}{% else %}Write a post{% endif %}</summary>
+      <summary>
+        {% if kind == 'review' %}{{ 'Edit' if review else 'Write' }} your review of {{ places[place].name }}
+        {% elif kind == 'question' %}Ask a question
+        {% else %}Write a post{% endif %}
+      </summary>
       <form method="post" action="{{ url_for('community.publish', kind=kind, place=place) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% if error %}<strong role="alert">{{ error }}</strong>{% endif %}
@@ -77,15 +82,10 @@
           <a href="{{ url_for('place', key=post.place) }}">{{ icon('map-pin') }} {{ places[post.place].name }}</a>
         {% endif %}
         <p dir="auto">{{ post.body }}</p>
-        {% if current_user.is_authenticated and (post.user_id == current_user.user_id or current_user.role == 'admin') %}
-          <details>
-            <summary>Remove post</summary>
-            <form method="post" action="{{ url_for('community.remove', number=post.id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button>Permanently remove this post</button>
-            </form>
-          </details>
+        {% if post.kind == 'question' %}
+          <a href="{{ url_for('community.thread', number=post.id) }}">{{ post.replies }} {{ 'answer' if post.replies == 1 else 'answers' }} · View question</a>
         {% endif %}
+        {{ remove_post(post, post.kind) }}
       </div>
     {% else %}
       <div class="post">No posts here yet. <a href="{{ url_for('community.page') }}">See all posts</a></div>
