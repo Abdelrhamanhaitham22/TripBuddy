@@ -61,6 +61,9 @@ function tripControl(plan, trip) {
 function tripRequest() {
   const fields = new FormData(form);
   return {
+    food_daily: Number(fields.get("food_daily")),
+    lodging_nightly: Number(fields.get("lodging_nightly")),
+    per_transfer: Number(fields.get("per_transfer")),
     days: Number(fields.get("days")),
     budget: Number(fields.get("budget")),
     available_hours: Number(fields.get("available_hours")),
@@ -156,15 +159,24 @@ function displayDays(plan) {
   }
 }
 
+function displayExpenses(expenses) {
+  for (const key of ["food", "lodging", "transport"]) {
+    const field = results.querySelector("#" + key + "-cost");
+    field.parentElement.hidden = !(key in expenses);
+    field.textContent = money(expenses[key] ?? 0);
+  }
+  results.querySelector("#fees").textContent = money(expenses.entry_fees);
+  results.querySelector("#extras").textContent = money(expenses.extra_expenses);
+  results.querySelector("#total").textContent = money(expenses.total);
+}
+
 function displayPlan(plan, trip) {
   displayDays(plan);
   window.clearTripMap?.();
   displayRouteOptions(plan, trip);
   displayUsage(plan);
   if (saveActions) tripControl(plan, trip);
-  results.querySelector("#fees").textContent = money(plan.expenses.entry_fees);
-  results.querySelector("#extras").textContent = money(plan.expenses.extra_expenses);
-  results.querySelector("#total").textContent = money(plan.expenses.total);
+  displayExpenses(plan.expenses);
   results.querySelector("ol").replaceChildren(...plan.itinerary.map(stopCard));
   showPanel(results);
   if (window.showTripMap && window.L) return showTripMap(plan.itinerary);

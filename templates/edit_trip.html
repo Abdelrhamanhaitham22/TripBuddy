@@ -15,6 +15,12 @@
                  value="{{ request.form.get(key, initial) }}">
         </label>
       {% endfor %}
+      {% for key, label in rates.items() %}
+        <label>{{ label }} (EGP)
+          <input type="number" required min="0" max="999999999" name="{{ key }}"
+                 value="{{ request.form.get(key, trip.get('rates', {}).get(key, 0)) }}">
+        </label>
+      {% endfor %}
     </div>
     <p>Choose visits in order for each day. Swap places to reorder them or choose Skip to remove one. Saving updates fees and transfers from the current guide and disables any shared link.</p>
     {% for selected, day in rows %}

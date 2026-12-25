@@ -1,6 +1,6 @@
 from math import asin, ceil, cos, radians, sin, sqrt
 
-from services.budget import expenses
+from services.budget import expenses, remaining_for_visits
 
 EARTH_RADIUS_KM = 6371
 SPEED_KMH = 15
@@ -66,20 +66,21 @@ def itinerary_for(candidates, preferences, funds):
     starts = daily_starts(candidates, preferences, funds)
     remaining = [place for place in candidates if place not in starts]
     funds -= sum(place["entry_fee"] for place in starts)
+    fare = preferences["rates"]["per_transfer"]
     itinerary = []
     for day, first in enumerate(starts, 1):
         minutes = preferences["available_minutes"] - first["duration_minutes"]
         itinerary.append(first | {"day": day, "travel_minutes": 0})
-        while stop := next_stop(remaining, itinerary[-1], minutes, funds):
+        while stop := next_stop(remaining, itinerary[-1], minutes, funds - fare):
             itinerary.append(stop | {"day": day})
             remaining = [place for place in remaining if place["id"] != stop["id"]]
-            funds -= stop["entry_fee"]
+            funds -= stop["entry_fee"] + fare
             minutes -= stop["duration_minutes"] + stop["travel_minutes"]
     return itinerary
 
 
 def trip_plan(guide, preferences):
-    funds = preferences["budget"] - preferences["extra_expenses"]
+    funds = remaining_for_visits(preferences)
     candidates = starting_options(guide, preferences, funds)
     itinerary = itinerary_for(candidates, preferences, funds)
     return summarize(itinerary, preferences) | {"starting_options": len(candidates)}
@@ -92,6 +93,7 @@ def summarize(itinerary, preferences):
         "itinerary": itinerary,
         "days": preferences["days"],
         "daily_minutes": preferences["available_minutes"],
+        "rates": preferences["rates"],
         "expenses": expenses(preferences, itinerary),
         "visit_minutes": visits,
         "travel_minutes": travel,

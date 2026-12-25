@@ -225,7 +225,7 @@ details p { margin-top: 8px; }
   #planner > :not(.primary, .gems) { grid-column: 1 / -1; }
   #planner .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .choices { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  #planner [role=alert] { grid-row: 4; }
+  #planner [role=alert] { grid-row: 5; }
   #results:has(#map-panel:not([hidden])) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -1,14 +1,15 @@
 from flask import Blueprint, current_app, request
 
 from database.guide import guide_entries
+from services.budget import RATES
 from services.planner import trip_plan
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
 
 def amount(raw, field):
-    if type(raw) is not int or raw < 0:
-        raise ValueError(f"{field} must be a nonnegative whole amount in EGP.")
+    if type(raw) is not int or not 0 <= raw <= 999999999:
+        raise ValueError(f"{field} must be a whole amount from 0 to 999999999 EGP.")
     return raw
 
 
@@ -50,6 +51,7 @@ def preferences(payload, guide):
     if extras > budget:
         raise ValueError("Extra expenses cannot exceed the budget.")
     return {
+        "rates": {key: amount(payload.get(key, 0), key) for key in RATES},
         "days": days,
         "budget": budget,
         "extra_expenses": extras,
@@ -65,7 +67,6 @@ def plan():
     payload = request.get_json(silent=True)
     guide = guide_entries()
     try:
-        trip = preferences(payload, guide)
+        return trip_plan(guide, preferences(payload, guide))
     except ValueError as error:
         return {"error": str(error)}, 400
-    return trip_plan(guide, trip)

@@ -23,6 +23,9 @@
       </form>
       <p>{{ trip.date }} UTC · {{ trip.total_minutes }} min</p>
       {% include "_trip_days.html" %}
+      {% if trip.expenses.food is defined %}
+        <p>Food {{ trip.expenses.food }} / Lodging {{ trip.expenses.lodging }} / Transport {{ trip.expenses.transport }} EGP</p>
+      {% endif %}
       <p>Entry {{ trip.expenses.entry_fees }} · Extras {{ trip.expenses.extra_expenses }} · Remaining {{ trip.expenses.remaining }} EGP</p>
       <form method="post" action="{{ url_for('.forget_trip', trip_id=trip.id) }}">
         {{ token() }}<button>Remove trip</button>

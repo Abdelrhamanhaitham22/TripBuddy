@@ -19,7 +19,7 @@
     <div class="fields">
       <label>Total budget
         <span class="field">{{ icon('wallet') }}
-          <input type="number" name="budget" min="0" required value="{{ budget }}"> EGP
+          <input type="number" name="budget" max="999999999" min="0" required value="{{ budget }}"> EGP
         </span>
       </label>
       <label>Days
@@ -32,10 +32,21 @@
       </label>
       <label>Trip extras <small>(optional)</small>
         <span class="field">{{ icon('coins') }}
-          <input type="number" name="extra_expenses" min="0" placeholder="Food, transport, etc."> EGP
+          <input type="number" name="extra_expenses" max="999999999" min="0" placeholder="Other costs"> EGP
         </span>
       </label>
     </div>
+    <details>
+      <summary>Budget details (optional)</summary>
+      <p class="note">Enter your estimates in EGP. Count one fewer night than days and one transfer between consecutive stops each day. Leave blank to exclude a cost.</p>
+      <div class="fields">
+        {% for key, label in rates.items() %}
+          <label>{{ label }}
+            <span class="field"><input type="number" name="{{ key }}" min="0" max="999999999" placeholder="0"> EGP</span>
+          </label>
+        {% endfor %}
+      </div>
+    </details>
     <fieldset>
       <legend>What interests you? <small>Select one or more</small></legend>
       <div class="choices">
@@ -86,6 +97,9 @@
       </div>
       <dl>
         <div><dt>Entry fees</dt><dd id="fees"></dd></div>
+        {% for item in ['food', 'lodging', 'transport'] %}
+          <div hidden><dt>{{ item|title }}</dt><dd id="{{ item }}-cost"></dd></div>
+        {% endfor %}
         <div><dt>Extras</dt><dd id="extras"></dd></div>
         <div><dt>Total estimate</dt><dd id="total"></dd></div>
       </dl>
