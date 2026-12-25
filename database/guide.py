@@ -14,11 +14,14 @@ class GuideUnavailable(Exception):
 
 
 def cairo_directory():
+    return {**map_directory(), "attractions": guide_entries()}
+
+
+def map_directory():
     try:
-        data = json.loads(DIRECTORY.read_text(encoding="utf-8"))
+        return json.loads(DIRECTORY.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise GuideUnavailable("Cannot read the Cairo directory") from error
-    return {**data, "attractions": guide_entries()}
 
 
 def guide_entries():

@@ -65,6 +65,8 @@ def starting_options(guide, preferences, funds):
     ]
     if preferences["include_hidden_gems"]:
         candidates.sort(key=lambda place: not place["is_hidden_gem"])
+    if origin := preferences.get("origin"):
+        candidates.sort(key=lambda place: distance_km(origin, place))
     return candidates
 
 
@@ -105,7 +107,10 @@ def trip_plan(guide, preferences):
     funds = remaining_for_visits(preferences)
     candidates = starting_options(guide, preferences, funds)
     itinerary = itinerary_for(candidates, preferences, funds)
-    return summarize(itinerary, preferences) | {"starting_options": len(candidates)}
+    plan = summarize(itinerary, preferences) | {"starting_options": len(candidates)}
+    if itinerary and (origin := preferences.get("origin")):
+        plan["origin"] = {"name": origin["name"], "km": round(distance_km(origin, itinerary[0]), 2)}
+    return plan
 
 
 def summarize(itinerary, preferences):

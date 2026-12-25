@@ -1,9 +1,11 @@
-from flask import Blueprint, current_app, request
+from flask import Blueprint, current_app, request, url_for
 
-from database.guide import guide_entries
+from database.guide import guide_entries, map_directory
 from services.budget import RATES
 from services.currency import RateCache, RatesUnavailable, convert
+from services.explore import SECTIONS
 from services.planner import transport_mode, trip_plan
+from services.recommendations import nearby_services
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -57,6 +59,17 @@ def route_options(payload):
     return {"variation": variation, "include_hidden_gems": gems}
 
 
+def starting_landmark(payload, guide):
+    if "origin" not in payload:
+        return None
+    key = payload["origin"]
+    if type(key) is int:
+        for place in guide:
+            if place["id"] == key:
+                return place
+    raise ValueError("Select a starting landmark in the Cairo guide.")
+
+
 def preferences(payload, guide):
     if not isinstance(payload, dict):
         raise ValueError("Send a JSON object with budget, available_hours and interests.")
@@ -68,6 +81,7 @@ def preferences(payload, guide):
     if extras > budget:
         raise ValueError("Extra expenses cannot exceed the budget.")
     return {
+        "origin": starting_landmark(payload, guide),
         "transport": transport_mode(payload),
         "rates": {key: amount(payload.get(key, 0), key) for key in RATES},
         "days": days,
@@ -79,12 +93,29 @@ def preferences(payload, guide):
     }
 
 
+def service_category(payload):
+    category = payload.get("service", "")
+    if not isinstance(category, str) or (category and category not in SECTIONS):
+        raise ValueError("Choose a listed service category.")
+    return category
+
+
+def with_services(plan, category):
+    if not category or not plan["itinerary"]:
+        return plan
+    suggestions = nearby_services(plan["itinerary"], map_directory()["listings"], category)
+    return plan | {"services": [
+        suggestion | {"url": url_for("place", key=suggestion["id"])} for suggestion in suggestions
+    ]}
+
+
 @api.post("/plan")
 def plan():
     request.max_content_length = current_app.config["PLAN_REQUEST_BYTES"]
     payload = request.get_json(silent=True)
     guide = guide_entries()
     try:
-        return trip_plan(guide, preferences(payload, guide))
+        route = trip_plan(guide, preferences(payload, guide))
+        return with_services(route, service_category(payload))
     except ValueError as error:
         return {"error": str(error)}, 400
