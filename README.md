@@ -66,11 +66,15 @@ Repeat these browser checks after changes.
 3. Set time to 1.5 hours and extras to 1,301 EGP. Expect no matches. Reduce extras to 1,300 EGP. Al-Azhar Park should fill both limits exactly with one pin and no route switcher.
 4. Reload with the defaults, add 200 EGP in extras and generate. Expect three pins, 310 EGP and 57 minutes left. Switch routes. Expect four pins, 350 EGP and 53 minutes left. Open the first stop on the map and confirm the popup matches its card.
 
-## PythonAnywhere preview
+## Phase 8 · PythonAnywhere production
 
 [Public homepage](https://abdelrahman22.pythonanywhere.com/) · [Health check](https://abdelrahman22.pythonanywhere.com/health)
 
-Renew the free app monthly from the Web dashboard. The following steps describe the initial deployment.
+Renew the free app monthly from the Web dashboard. Check the displayed date before the February demo. Enable Force HTTPS and reload after changing web settings.
+
+Production generates versioned URLs for scripts, styles and the icon sprite from file contents on startup. Reload after updating any of these assets. Keep Flask serving the static route so its caching rules apply. The browser can reuse matching versions for a year. HTML revalidates, and the planning API and health check use `no-store`. The map requires access to `https://tile.openstreetmap.org`.
+
+### Initial deployment
 
 Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
 
@@ -93,3 +97,9 @@ from app import app as application
 ```
 
 Reload the web app. Verify the homepage, /static/css/style.css and /health at the assigned HTTPS address while signed out. Check the renewal date in the hosting dashboard.
+
+### Release and rollback
+
+Keep the previous working runtime archive before updating. Upload the new release to the project directory and extract it there with `unzip -o RELEASE.zip`, substituting its filename. These archives exclude the virtual environment and SQLite file. Phase 8 needs no dependency or guide changes. Reload from Web, check that HTTP redirects to HTTPS, then run the health and browser checks above.
+
+For a Phase 8 rollback, extract the saved Phase 7 archive in the same directory, reload, and repeat those checks. The HTTPS redirect can stay enabled.
