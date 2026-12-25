@@ -1,12 +1,24 @@
+import json
 import sqlite3
+from pathlib import Path
 
 from flask import current_app
 
 from database import connection
 
+DIRECTORY = Path(__file__).resolve().parents[1] / "data" / "cairo.json"
+
 
 class GuideUnavailable(Exception):
-    """The guide cannot supply attractions for planning."""
+    """The requested guide data could not be loaded."""
+
+
+def cairo_directory():
+    try:
+        data = json.loads(DIRECTORY.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise GuideUnavailable("Cannot read the Cairo directory") from error
+    return {**data, "attractions": guide_entries()}
 
 
 def guide_entries():

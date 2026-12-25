@@ -1,8 +1,13 @@
 from flask import Blueprint
 
-from database.guide import guide_entries
+from database.guide import cairo_directory, guide_entries
 
 catalog = Blueprint("catalog", __name__, url_prefix="/api")
+
+
+@catalog.get("/places")
+def places():
+    return cairo_directory()
 
 
 @catalog.get("/attractions")
