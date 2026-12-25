@@ -23,7 +23,24 @@ def guide_visibility(db):
         WHERE id NOT IN (SELECT attraction_id FROM inactive_attractions)""")
 
 
-MIGRATIONS = (initial_schema, guide_visibility)
+def accounts(db):
+    db.execute("""CREATE TABLE users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        password_hash TEXT NOT NULL,
+        recovery_hash TEXT NOT NULL UNIQUE,
+        session_id TEXT NOT NULL UNIQUE,
+        role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user','admin'))
+    ) STRICT""")
+    db.execute("""CREATE TABLE auth_attempts (
+        bucket TEXT PRIMARY KEY,
+        expires INTEGER NOT NULL,
+        attempts INTEGER NOT NULL
+    ) STRICT""")
+    db.execute("CREATE INDEX attempts_expiry ON auth_attempts(expires)")
+
+
+MIGRATIONS = (initial_schema, guide_visibility, accounts)
 
 
 def migrate(path=DATABASE):
