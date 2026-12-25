@@ -1,4 +1,6 @@
 import json
+import sqlite3
+from contextlib import closing
 from html.parser import HTMLParser
 
 import pytest
@@ -14,6 +16,60 @@ def client(tmp_path):
     seed(path)
     app.config.update(TESTING=True, DATABASE=path)
     return app.test_client()
+
+
+def test_health_confirms_guide_is_ready(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json == {"status": "ok"}
+
+
+@pytest.mark.parametrize("failure", ["missing", "empty", "corrupt", "incompatible"])
+def test_unavailable_guide_reports_outage_without_creating_database(client, failure):
+    path = client.application.config["DATABASE"]
+    if failure == "missing":
+        path.unlink()
+    elif failure == "corrupt":
+        path.write_bytes(b"unreadable guide")
+    else:
+        with closing(sqlite3.connect(path)) as db, db:
+            if failure == "empty":
+                db.execute("DELETE FROM attractions")
+            else:
+                db.execute("ALTER TABLE attractions DROP COLUMN opening_hours")
+
+    responses = [
+        client.get("/health"), client.get("/api/attractions"), client.get("/api/hidden-gems"),
+        client.post("/api/plan", json={"budget": 200, "available_hours": 2, "interests": ["nature"]}),
+    ]
+    for response in responses:
+        assert response.status_code == 503
+        assert response.json["error"]
+    if failure == "missing":
+        assert not path.exists()
+
+
+def test_all_starting_points_respect_limits_and_reconcile_totals(client):
+    guide = client.get("/api/attractions").json
+    preferences = {
+        "budget": 750, "extra_expenses": 200, "available_hours": 6,
+        "interests": sorted({place["category"] for place in guide}),
+    }
+    starts = set()
+    for variation in range(len(guide)):
+        plan = client.post("/api/plan", json=preferences | {"variation": variation}).json
+        stops = plan["itinerary"]
+        starts.add(stops[0]["id"])
+        assert len({stop["id"] for stop in stops}) == len(stops)
+        assert stops[0]["travel_minutes"] == 0
+        assert all(stop["travel_minutes"] > 0 for stop in stops[1:])
+        minutes = sum(stop["duration_minutes"] + stop["travel_minutes"] for stop in stops)
+        assert minutes == plan["total_minutes"] <= 360
+        assert plan["remaining_minutes"] == 360 - minutes
+        cost = sum(stop["entry_fee"] for stop in stops) + 200
+        assert cost == plan["expenses"]["total"] <= 750
+        assert plan["expenses"]["remaining"] == 750 - cost
+    assert starts == {place["id"] for place in guide}
 
 
 class InterestChoices(HTMLParser):

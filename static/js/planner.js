@@ -103,6 +103,7 @@ function displayPlan(plan, trip) {
 function showMessage(message) {
   alertBox.textContent = message;
   alertBox.hidden = false;
+  alertBox.focus({preventScroll: true});
   alertBox.scrollIntoView({block: "nearest"});
 }
 
