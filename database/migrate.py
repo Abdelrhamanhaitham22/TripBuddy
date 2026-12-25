@@ -140,8 +140,22 @@ def copy_previous_posts(db):
     db.execute("DROP TABLE previous_posts")
 
 
+def moderation(db):
+    db.execute("ALTER TABLE posts ADD COLUMN revision INTEGER NOT NULL DEFAULT 1")
+    db.execute("""CREATE TABLE reports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        reporter INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        reason TEXT NOT NULL,
+        revision INTEGER NOT NULL,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(post_id, reporter)
+    ) STRICT""")
+    db.execute("CREATE INDEX reporter_lookup ON reports(reporter)")
+
+
 MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library, directory_favorites,
-              trip_revisions, trip_sharing, community, discussions)
+              trip_revisions, trip_sharing, community, discussions, moderation)
 
 
 def migrate(path=DATABASE):
