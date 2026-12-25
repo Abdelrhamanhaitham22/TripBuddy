@@ -142,6 +142,21 @@ The current planner runs independently of these services. On December 25, 2026, 
 - [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
 
+### Phase 26 community moderation
+
+Back up the database and run `python -m database.migrate` for version 11.
+Signed-in travelers can report other people's posts and answers. Each account
+gets six attempts per 15 minutes, shared addresses get 30. Reports stay private.
+A post stays public while reports are pending. Deleting a post or reporter
+also deletes its associated reports.
+
+Admins open Community > Review reports (/community/reports). Check the current
+text and thread before deciding. Keeping the post clears its reports. Removing
+it permanently deletes it and any answers. Edited reviews stay in the queue
+with a warning. Refresh before deciding if new reports or edits arrived.
+Only the hosting operator can assign roles using the account command below.
+This workflow uses the existing SQLite database with no paid services.
+
 ### Phase 25 reviews and questions
 
 Back up SQLite and run `python -m database.migrate` to upgrade to version 10.

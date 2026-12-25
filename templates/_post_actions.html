@@ -1,0 +1,27 @@
+{% macro post_actions(post, kind) %}
+  {% if current_user.is_authenticated and (post.user_id == current_user.user_id or current_user.role == 'admin') %}
+    <details>
+      <summary>Remove post</summary>
+      <form method="post" action="{{ url_for('community.remove', number=post.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button>Permanently remove this {{ kind }}{% if kind == 'question' %} and all its answers{% endif %}</button>
+      </form>
+    </details>
+  {% endif %}
+  {% if current_user.is_authenticated and post.user_id != current_user.user_id %}
+    <details class="report">
+      <summary>Report {{ kind }}</summary>
+      <form method="post" action="{{ url_for('community.flag', number=post.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Reason for reporting
+          <select name="reason" required>
+            <option value="">Choose a reason</option>
+            {% for reason in report_reasons %}<option>{{ reason }}</option>{% endfor %}
+          </select>
+        </label>
+        <small>Reports are private. The post stays visible until an admin removes it.</small>
+        <button>Send report</button>
+      </form>
+    </details>
+  {% endif %}
+{% endmacro %}
