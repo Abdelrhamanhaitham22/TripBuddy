@@ -35,8 +35,13 @@ button { border: none; background: none; color: inherit; font-size: 24px; paddin
 button:disabled { opacity: .35; cursor: default; }
 button:hover:enabled { color: #ffb575; }
 :focus-visible { outline: 3px solid #fa802d; outline-offset: 3px; }
+.feature { grid-template-columns: 1fr 1fr; gap: 6vw; padding-inline: 8vw; }
+.panel { padding: clamp(22px, 3vw, 56px); background: #073f40; color: white; border-radius: 24px; }
+.panel .label, .panel a { color: #ffbc83; }
+.panel h3, .phrase { margin: .55em 0; font: 400 clamp(27px, 2.6vw, 48px)/1.28 Georgia, serif; }
+.panel hr { border: 0; border-top: 1px solid #ffffff55; margin: 1.4em 0; }
 @media (max-width: 800px) {
-  section, .close { grid-template-columns: 1fr; padding-inline: 6vw; align-content: center; }
+  section, .close, .feature { grid-template-columns: minmax(0, 1fr); padding-inline: 6vw; align-content: center; }
   .cover { background-position: 65% center; }
   .close img { width: min(60vw, 280px); }
   .action { display: table; margin-bottom: 1em; }
