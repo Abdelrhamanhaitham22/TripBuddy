@@ -47,6 +47,12 @@ The first feasible stop follows guide order. The optional hidden gem preference 
 
 ## Cairo guide
 
+### Phase 16 nearby places
+
+From **Cairo guide**, open [Find nearby places](https://abdelrahman22.pythonanywhere.com/nearby). Pick a landmark or choose **Use my location** on HTTPS or localhost. TripBuddy uses a single browser reading in memory. Choose another starting point or clear the location to discard it. TripBuddy sends no device coordinates to its server. Results use straight-line distances across the Cairo directory, independent of previous search filters. Check the location accuracy before relying on small radii.
+
+Run `node --test tests/nearby.test.js` with Node 24 for distance checks. No Node installation is needed on the host.
+
 ### Phase 15 search and favorites
 
 Search by name, area or keyword. Combine category, approximate area, hidden gems and maximum admission. A zero limit shows free visits. Any price limit excludes places without admission estimates. Open a planner stop by name or choose **View details** on a listing. **Back to results** keeps your filters. Map links open OpenStreetMap.

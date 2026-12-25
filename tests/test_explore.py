@@ -48,3 +48,18 @@ def test_every_directory_link_opens_the_matching_place(guide):
         assert f'<h1>{item["name"]}</h1>' in unescape(detail.text)
         assert str(item["latitude"]) in detail.text
     assert guide.get("/places/way/0").status_code == 404
+
+
+def test_nearby_offers_the_full_directory_even_after_a_filtered_search(guide):
+    assert 'href="/nearby"' in guide.get("/guide?category=cafe").text
+    page = guide.get("/nearby")
+    directory = guide.get("/api/places").json
+    for place in directory["attractions"] + directory["listings"]:
+        assert f'value="/places/{place["id"]}" data-category="{place["category"]}"' in page.text
+        assert f'data-latitude="{place["latitude"]}" data-longitude="{place["longitude"]}"' in page.text
+
+
+def test_nearby_without_active_stops_shows_guide_outage(client):
+    page = client.get("/nearby")
+    assert page.status_code == 503
+    assert "temporarily unavailable" in page.text
