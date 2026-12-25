@@ -7,7 +7,7 @@ from api import preferences, service_category, with_services
 from database.guide import guide_entries
 from database.limits import reserve_attempt
 from services import recommendations
-from services.assistant import TOOLS, checked_text, conversation, generate, matches, system_message
+from services.assistant import TOOLS, assistant_messages, checked_text, conversation, generate, matches
 from services.planner import trip_plan
 
 assistant = Blueprint("assistant", __name__)
@@ -53,7 +53,7 @@ def answer(messages, places, tool):
                 else "No AI reply. Try again later or switch to Ask for local Cairo searches.")
     if request.json.get("ai") is not True:
         return "guide", fallback
-    mode, reply = inference([system_message(tool, places), *messages])
+    mode, reply = inference(assistant_messages(tool, places, messages))
     if mode == "offline":
         mode = "guide" if tool == "ask" else "unavailable"
     return mode, reply or fallback
