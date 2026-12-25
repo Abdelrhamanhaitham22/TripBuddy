@@ -1,7 +1,8 @@
 import pytest
 
 from database import connection
-from database.community import PAGE_SIZE, feed, publish, remove
+from database.community import PAGE_SIZE, answer, answers, feed, own_review, publish, question, ratings, remove
+from database.migrate import MIGRATIONS, migrate
 
 
 @pytest.fixture
@@ -39,3 +40,40 @@ def test_only_author_or_admin_can_remove_and_account_deletion_cleans_up(authors)
     with connection(authors, "rw") as db:
         db.execute("DELETE FROM users WHERE username='author'")
     assert feed(authors) == ([], None)
+
+
+def test_review_revisions_count_once_per_author_and_place(authors):
+    review = dict(kind="review", place="1", rating=2, body="Very busy")
+    publish(authors, 1, review)
+    publish(authors, 2, review)
+    publish(authors, 1, dict(review, rating=5, body="Quiet morning"))
+    assert ratings(authors, "1") == (3.5, 2)
+    assert own_review(authors, 1, "1")["body"] == "Quiet morning"
+    assert ratings(authors, "2") == (None, 0)
+    remove(authors, 3, 1)
+    assert ratings(authors, "1") == (2, 1)
+
+
+def test_answers_are_scoped_to_questions_and_removed_with_them(authors):
+    publish(authors, 1, dict(kind="question", place=None, body="Which bus?"))
+    answer(authors, 2, 1, "Try the metro")
+    with pytest.raises(LookupError):
+        answer(authors, 1, 2, "Nested reply")
+    assert [row["replies"] for row in feed(authors)[0]] == [1]
+    assert answers(authors, 1)[0][0]["username"] == "reader"
+    remove(authors, 1, 1)
+    assert question(authors, 1) is None and answers(authors, 1) == ([], None)
+
+
+def test_upgrade_preserves_posts_and_never_reuses_deleted_ids(tmp_path):
+    path = tmp_path / "previous.db"
+    with connection(path, "rwc") as db:
+        for upgrade in MIGRATIONS[:9]:
+            upgrade(db)
+        db.execute("PRAGMA user_version=9")
+        db.execute("INSERT INTO users VALUES (1,'writer','unused','code','session','user')")
+        db.execute("INSERT INTO posts(user_id,kind,body) VALUES (1,'tip','First'),(1,'tip','Gone')")
+        db.execute("DELETE FROM posts WHERE id=2")
+    migrate(path)
+    publish(path, 1, dict(kind="question", place=None, body="Next?"))
+    assert [(p["id"], p["body"]) for p in feed(path)[0]] == [(3, "Next?"), (1, "First")]

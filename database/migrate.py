@@ -97,13 +97,51 @@ def community(db):
         created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         CHECK(kind != 'recommendation' OR place IS NOT NULL)
     ) STRICT""")
+    post_indexes(db)
+
+
+def post_indexes(db):
     db.execute("CREATE INDEX posts_author ON posts(user_id)")
     db.execute("CREATE INDEX posts_place ON posts(place, id)")
     db.execute("CREATE INDEX posts_kind ON posts(kind, id)")
 
 
+def discussions(db):
+    # Preserve even deleted IDs so old removal forms cannot target new posts.
+    db.execute("ALTER TABLE posts RENAME TO previous_posts")
+    create_discussion_table(db)
+    copy_previous_posts(db)
+    post_indexes(db)
+    db.execute("CREATE UNIQUE INDEX reviewer ON posts(user_id,place) WHERE kind='review'")
+    db.execute("CREATE INDEX replies ON posts(question_id,id)")
+
+
+def create_discussion_table(db):
+    db.execute("""CREATE TABLE posts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK(kind IN ('experience','tip','recommendation','review','question','answer')),
+        place TEXT,
+        body TEXT NOT NULL CHECK(length(body) BETWEEN 1 AND 1200),
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        rating INTEGER CHECK(rating BETWEEN 1 AND 5),
+        question_id INTEGER REFERENCES posts(id) ON DELETE CASCADE,
+        CHECK(kind NOT IN ('recommendation','review') OR place IS NOT NULL),
+        CHECK((kind='review') = (rating IS NOT NULL)),
+        CHECK((kind='answer') = (question_id IS NOT NULL))
+    ) STRICT""")
+
+
+def copy_previous_posts(db):
+    db.execute("""INSERT INTO posts(id,user_id,kind,place,body,created)
+                  SELECT id,user_id,kind,place,body,created FROM previous_posts""")
+    db.execute("""UPDATE sqlite_sequence SET seq=COALESCE(
+        (SELECT seq FROM sqlite_sequence WHERE name='previous_posts'),seq) WHERE name='posts'""")
+    db.execute("DROP TABLE previous_posts")
+
+
 MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library, directory_favorites,
-              trip_revisions, trip_sharing, community)
+              trip_revisions, trip_sharing, community, discussions)
 
 
 def migrate(path=DATABASE):
