@@ -1,6 +1,8 @@
 # TripBuddy
 
-ByteVoyagers' Cairo day planner. Phase 3 adds the planning API alongside the preview at `/` and status check at `/health`.
+ByteVoyagers' Cairo day planner. At [TripBuddy](https://abdelrahman22.pythonanywhere.com/), set a budget and available hours, reserve any extra expenses, choose interests and generate a trip. Edit trip keeps the previous choices. The planner requires JavaScript.
+
+Phase 4 includes an AI-generated illustrative Cairo skyline. Inter and Lucide icons are served locally with their licenses in `static/vendor`.
 
 ## Planning API
 
