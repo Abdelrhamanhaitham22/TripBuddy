@@ -116,7 +116,7 @@ For an upgrade, take a private backup before replacing files. Install the update
 
 ### Initial deployment
 
-Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py auth.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
+Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py auth.py profiles.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
 
 In the hosting Bash console run
 

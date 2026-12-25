@@ -26,7 +26,7 @@ def configure_auth(app):
 
 
 def limit_account_requests():
-    if request.blueprint == "auth":
+    if request.blueprint in {"auth", "profiles"}:
         request.max_content_length = 8192
 
 

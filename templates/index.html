@@ -27,7 +27,7 @@
     <div class="fields">
       <label>Total budget
         <span class="field">{{ icon('wallet') }}
-          <input type="number" name="budget" min="0" required value="1500"> EGP
+          <input type="number" name="budget" min="0" required value="{{ budget }}"> EGP
         </span>
       </label>
       <label>Available time
@@ -44,10 +44,9 @@
     <fieldset>
       <legend>What interests you? <small>Select one or more</small></legend>
       <div class="choices">
-        {% for name, symbol in [('History','landmark'), ('Culture','drama'), ('Shopping','shopping-bag'),
-                                ('Nature','trees'), ('Sightseeing','camera'), ('Architecture','building-2')] %}
+        {% for name, symbol in categories.items() %}
         <label class="choice">
-          <input type="checkbox" name="interests" value="{{ name|lower }}" {% if loop.index <= 2 %}checked{% endif %}>
+          <input type="checkbox" name="interests" value="{{ name|lower }}" {% if name|lower in interests %}checked{% endif %}>
           {{ icon(symbol) }}{{ name }}<span>{{ icon('check') }}</span>
         </label>
         {% endfor %}

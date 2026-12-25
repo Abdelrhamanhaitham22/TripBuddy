@@ -17,12 +17,13 @@ class User(UserMixin):
     id: str
     username: str
     role: str
+    user_id: int
 
 
 def lookup(path, session_id):
     with connection(path, "ro") as db:
         row = db.execute(
-            "SELECT session_id, username, role FROM users WHERE session_id=?", (session_id,)
+            "SELECT session_id, username, role, id FROM users WHERE session_id=?", (session_id,)
         ).fetchone()
     return User(*row) if row else None
 
@@ -55,14 +56,14 @@ def register(path, username, password):
 def authenticate(path, username, password):
     with connection(path, "ro") as db:
         row = db.execute(
-            "SELECT session_id, username, role, password_hash FROM users WHERE username=?",
+            "SELECT session_id, username, role, id, password_hash FROM users WHERE username=?",
             (username,),
         ).fetchone()
     if not row:
         # Keep an unknown username comparable in cost to a failed password check.
         generate_password_hash(password)
         return None
-    return User(*row[:3]) if check_password_hash(row[3], password) else None
+    return User(*row[:4]) if check_password_hash(row[4], password) else None
 
 
 def reset_password(path, username, code, password):

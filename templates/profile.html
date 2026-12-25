@@ -1,0 +1,49 @@
+{% extends "account.html" %}
+{% macro selector(key) %}
+      <label>{{ key|capitalize }}
+        <select name="{{ key }}">
+          {% for choice in options[key] %}
+            <option {% if choice == fields[key] %}selected{% endif %}>{{ choice }}</option>
+          {% endfor %}
+        </select>
+      </label>
+{% endmacro %}
+{% block account_body %}
+{% if traveler %}
+  <p>{{ traveler.avatar }} · @{{ traveler.username }}</p>
+  <p dir="auto">{{ traveler.bio }}</p>
+{% else %}
+  <div class="profile-links">
+    <a href="{{ url_for('auth.settings') }}">Account</a>
+    <strong>@{{ current_user.username }}</strong>
+  </div>
+  {% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
+  {% if fields.published and not error %}
+    <a href="{{ url_for('.public', username=current_user.username) }}">View public profile</a>
+  {% endif %}
+  <form method="post" action="{{ url_for('.edit') }}">
+    {{ token() }}
+    <label>Display name<input name="display_name" dir="auto" maxlength="50" value="{{ fields.display_name }}" required></label>
+    {{ selector('avatar') }}
+    <label>Short bio<textarea name="bio" dir="auto" rows="3" maxlength="240">{{ fields.bio }}</textarea></label>
+    <label class="remember"><input type="checkbox" name="published" {% if fields.published %}checked{% endif %}>
+      Publish my username, display name, avatar and bio</label>
+    <div class="kicker">Private preferences</div>
+    <label>Daily budget (EGP)<input name="budget" type="number" required min="0" max="999999999" value="{{ fields.budget }}"></label>
+    <fieldset>
+      <legend>Travel interests</legend>
+      <div class="fields">
+        {% for name in categories %}
+          <label class="remember"><input type="checkbox" name="interests" value="{{ name|lower }}"
+            {% if name|lower in fields.interests %}checked{% endif %}>{{ name }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {{ selector('transport') }}
+    {{ selector('language') }}
+    {{ selector('currency') }}
+    <small>Budget and interests fill the planner. Other preferences are saved for later. Estimates use EGP.</small>
+    <button class="primary">Save profile</button>
+  </form>
+{% endif %}
+{% endblock %}

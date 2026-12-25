@@ -27,6 +27,7 @@
     <a href="{{ url_for('home') }}">← Back to planner</a>
     <h2>{{ title }}</h2>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% block account_body %}
     {% if retry %}
       <a href="{{ request.path if request.endpoint != 'auth.logout' else url_for('auth.settings') }}">Return to account form</a>
     {% elif code %}
@@ -35,6 +36,7 @@
       <a class="primary" href="{{ url_for('auth.login') }}">Continue to sign in</a>
     {% elif request.endpoint == 'auth.settings' and current_user.is_authenticated %}
       <p>Signed in as <strong>{{ current_user.username }}</strong> · {{ current_user.role }}</p>
+      <a href="{{ url_for('profiles.edit') }}">Profile &amp; preferences</a>
       <form method="post" action="{{ url_for('auth.logout') }}">
         {{ token() }}<button>Sign out on all devices</button>
       </form>
@@ -81,6 +83,7 @@
         <a href="{{ url_for('auth.login') }}">Return to sign in</a>
       {% endif %}
     {% endif %}
+    {% endblock %}
   </section>
 </main>
 {% endblock %}
