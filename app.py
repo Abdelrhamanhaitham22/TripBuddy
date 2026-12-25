@@ -1,3 +1,4 @@
+import mimetypes
 from hashlib import sha256
 from pathlib import Path
 
@@ -7,17 +8,24 @@ from api import GuideUnavailable, api, guide_entries
 from config import Development, Production
 
 
+def asset_version(path):
+    # A corrected MIME type must also invalidate a previously cached response.
+    content_type, _ = mimetypes.guess_type(path)
+    return sha256(f"{content_type}\0".encode() + path.read_bytes()).hexdigest()[:16]
+
+
 def asset_versions(app):
     if app.config["SEND_FILE_MAX_AGE_DEFAULT"] == 0:
         return {}
     root = Path(app.static_folder)
     return {
-        path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()[:16]
+        path.relative_to(root).as_posix(): asset_version(path)
         for path in root.rglob("*") if path.suffix in {".css", ".js", ".svg"} and path.is_file()
     }
 
 
 def configure_assets(app):
+    mimetypes.add_type("text/javascript", ".js")
     versions = asset_versions(app)
 
     @app.template_global()

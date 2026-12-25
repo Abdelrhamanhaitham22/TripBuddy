@@ -26,6 +26,10 @@ def test_only_current_asset_urls_are_cached_long_term():
     for url in assets.urls:
         with client.get(url) as current:
             assert current.status_code == 200
+            if urlsplit(url).path.endswith(".js"):
+                # Windows can register .js as plain text, which browsers reject with nosniff.
+                assert current.mimetype in {"text/javascript", "application/javascript"}
+                assert current.headers["X-Content-Type-Options"] == "nosniff"
             assert current.cache_control.immutable
             assert current.cache_control.max_age > 0
         path = urlsplit(url).path
