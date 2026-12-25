@@ -18,6 +18,24 @@ def client(tmp_path):
     return app.test_client()
 
 
+@pytest.mark.parametrize(("budget", "count"), [(239, 1), (240, 2)])
+def test_transfer_allowance_limits_free_visits(client, budget, count):
+    request = dict(budget=budget, available_hours=24, interests=list({
+        place["category"] for place in client.get("/api/attractions").json if not place["entry_fee"]
+    }), food_daily=200, lodging_nightly=500, per_transfer=40)
+    plan = client.post("/api/plan", json=request).json
+    assert len(plan["itinerary"]) == count
+    assert plan["expenses"]["total"] == 200 + (count - 1) * 40
+
+
+def test_unfilled_days_still_include_food_and_lodging(client):
+    request = dict(days=3, budget=905, available_hours=6, interests=["nature"],
+                   food_daily=100, lodging_nightly=200, per_transfer=50, extra_expenses=5)
+    plan = client.post("/api/plan", json=request).json
+    assert plan["expenses"] == dict(currency="EGP", food=300, lodging=400, entry_fees=200,
+                                    transport=0, extra_expenses=5, total=905, remaining=0)
+
+
 def test_health_confirms_guide_is_ready(client):
     response = client.get("/health")
     assert response.status_code == 200
@@ -129,6 +147,8 @@ def test_public_guide_exposes_only_flagged_places_as_gems(client):
 
 
 @pytest.mark.parametrize("payload", [
+    {"food_daily": True}, {"lodging_nightly": -1}, {"per_transfer": 0.5},
+    {"food_daily": 101, "days": 2}, {"budget": 1000000000},
     [], {}, {"budget": -1}, {"budget": True}, {"budget": 10.5},
     {"available_hours": 0}, {"available_hours": 24.01}, {"available_hours": "2"},
     {"extra_expenses": -1}, {"extra_expenses": 201}, {"include_hidden_gems": "false"},

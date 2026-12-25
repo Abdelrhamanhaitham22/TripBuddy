@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 
 from auth import database
 from database import library, travelers
+from services.budget import RATES
 
 profiles = Blueprint("profiles", __name__)
 CATEGORIES = {
@@ -22,10 +23,11 @@ DEFAULTS = {"budget": 1500, "interests": ["history", "culture"]}
 
 def planner_defaults():
     if not current_user.is_authenticated:
-        return dict(DEFAULTS, categories=CATEGORIES)
+        return dict(DEFAULTS, categories=CATEGORIES, rates=RATES)
     saved = travelers.profile(database(), current_user.user_id) or DEFAULTS
     favorites = library.favorite_ids(database(), current_user.user_id)
     return {
+        "rates": RATES,
         "categories": CATEGORIES,
         "favorite_ids": sorted(key for key in favorites if isinstance(key, int)),
         "budget": saved["budget"],

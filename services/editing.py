@@ -1,3 +1,4 @@
+from services.budget import RATES
 from services.planner import distance_km, summarize, transfer_minutes
 
 
@@ -51,6 +52,7 @@ def timed_visits(schedule, minutes):
 
 def rebuild(form, guide):
     limits = {
+        "rates": {key: number(form, key, 0, 999999999) if key in form else 0 for key in RATES},
         "days": number(form, "days", 1, 7),
         "available_minutes": number(form, "daily_minutes", 1, 1440),
         "budget": number(form, "budget", 0, 999999999),
@@ -59,5 +61,5 @@ def rebuild(form, guide):
     schedule = selected_days(form, guide, limits["days"])
     plan = summarize(timed_visits(schedule, limits["available_minutes"]), limits)
     if plan["expenses"]["remaining"] < 0:
-        raise ValueError("Admission and extras exceed the trip budget.")
+        raise ValueError("Estimated expenses exceed the trip budget.")
     return plan

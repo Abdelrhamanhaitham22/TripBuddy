@@ -161,7 +161,7 @@ def test_edit_reorders_days_reprices_and_rejects_stale_writes(saved_route):
 
 
 @pytest.mark.parametrize("invalid", [
-    {"days": 1}, {"budget": 99}, {"daily_minutes": 1}, {"stop": ["1", "1", "3"]},
+    {"food_daily": 1500}, {"per_transfer": 3000}, {"days": 1}, {"budget": 99}, {"daily_minutes": 1}, {"stop": ["1", "1", "3"]},
     {"stop": ["1", "2", "999"]}, {"stop": ["", "", ""]}, {"day": ["1"]},
 ])
 def test_invalid_edit_preserves_the_original(saved_route, invalid):
