@@ -86,6 +86,19 @@ Renew the free app monthly from the Web dashboard. Check the displayed date befo
 
 Production generates versioned URLs for scripts, styles and the icon sprite from file contents on startup. Reload after updating any of these assets. Keep Flask serving the static route so its caching rules apply. The browser can reuse matching versions for a year. HTML revalidates, and the planning API and health check use `no-store`. The map requires access to `https://tile.openstreetmap.org`.
 
+### Phase 10 database maintenance
+
+Run these commands from the project root with the virtual environment active. Keep snapshots outside the web root in a private directory. Use a fresh filename each time.
+
+```bash
+python -m database.snapshot backup ../before-upgrade.db
+python -m database.migrate
+```
+
+Migration is repeatable. Run it before reloading a new release. Seeding also upgrades the schema. Never edit an applied migration or the original schema. Append the next upgrade to the migration sequence.
+
+To roll back, stop database access, retain the current database and any SQLite sidecar files together in a separate directory, and restore the matching application release. Run `python -m database.snapshot restore ../before-upgrade.db` with the Phase 10 tools before switching back to older code. The command refuses to overwrite an existing database. Reload and check health, guide contents and planning before reopening access.
+
 ### Initial deployment
 
 Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
