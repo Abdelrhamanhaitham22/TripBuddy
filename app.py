@@ -6,6 +6,7 @@ from flask import Flask, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from api import api
+from assistant import assistant
 from auth import configure_auth
 from catalog import catalog
 from config import Development, Production
@@ -53,7 +54,7 @@ def response_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if response.mimetype == "text/html":
-        private = request.blueprint in {"auth", "profiles", "saved"} or (
+        private = request.blueprint in {"auth", "profiles", "saved", "assistant"} or (
             request.endpoint in {"home", "guide", "nearby", "place"} and current_user.is_authenticated
         )
         response.headers["Cache-Control"] = "no-store" if private else "no-cache"
@@ -70,6 +71,7 @@ def create_app(config=Production):
     app = Flask(__name__)
     app.config.from_object(config)
     app.register_blueprint(api)
+    app.register_blueprint(assistant)
     app.register_blueprint(catalog)
     app.register_blueprint(profiles)
     app.register_blueprint(saved)
