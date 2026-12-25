@@ -4,6 +4,14 @@ ByteVoyagers' Cairo day planner. At [TripBuddy](https://abdelrahman22.pythonanyw
 
 Phase 4 includes an AI-generated illustrative Cairo skyline. Inter and Lucide icons are served locally with their licenses in `static/vendor`.
 
+## Trip map
+
+Phase 5 uses locally bundled Leaflet 1.9.4. OpenStreetMap tiles load directly in the visitor's browser after a trip is generated. Keep the attribution visible and follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The itinerary remains available if tiles fail.
+
+Numbers match the itinerary. Orange pins mark hidden gems. Select a pin for time and admission details, or use Show on map from a stop. Show all stops resets the view. Dashed lines indicate order only and do not provide street directions.
+
+For a browser check, generate the default trip, verify three numbered pins and open the Citadel from its card. Reset the view, edit the trip to one hour and verify one pin without a connecting line. Repeat on a phone and check the attribution and popup remain readable.
+
 ## Planning API
 
 GET [attractions](https://abdelrahman22.pythonanywhere.com/api/attractions) or [hidden gems](https://abdelrahman22.pythonanywhere.com/api/hidden-gems) for JSON arrays. Use the category names from the guide. Try a plan in PowerShell.
