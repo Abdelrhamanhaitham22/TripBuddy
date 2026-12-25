@@ -124,14 +124,13 @@ def system_message(tool, places):
     return {"role": "system", "content": SYSTEM + " Admission in EGP. " + json.dumps(context)}
 
 
-def generate(credentials, messages, places, tool):
+def generate(credentials, messages):
     """Return None when no complete, usable answer is available."""
     account, token = credentials
     endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions"
-    system = system_message(tool, places)
     # Reserve the completion budget for the visible reply, including longer Arabic drafts.
     body = {
-        "model": "@cf/google/gemma-4-26b-a4b-it", "messages": [system, *messages],
+        "model": "@cf/google/gemma-4-26b-a4b-it", "messages": messages,
         "max_tokens": 1024, "chat_template_kwargs": {"enable_thinking": False},
     }
     request = Request(endpoint, json.dumps(body).encode(), {"Content-Type": "application/json"})
