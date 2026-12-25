@@ -11,7 +11,8 @@ def publish(path, author, post):
             INSERT INTO posts(user_id, kind, place, body, rating)
             VALUES (:author, :kind, :place, :body, :rating)
             ON CONFLICT(user_id,place) WHERE kind='review' DO UPDATE SET
-                rating=excluded.rating, body=excluded.body, created=CURRENT_TIMESTAMP
+                rating=excluded.rating, body=excluded.body, created=CURRENT_TIMESTAMP,
+                revision=revision+1
         """, dict(post, author=author, rating=post.get("rating")))
 
 
