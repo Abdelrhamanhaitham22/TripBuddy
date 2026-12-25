@@ -1,8 +1,5 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block assets %}
-  <link rel="stylesheet" href="{{ asset_url('css/style.css') }}">
-{% endblock %}
 {% macro token() %}
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% endmacro %}
@@ -19,10 +16,9 @@
 {% endmacro %}
 {% block content %}
 <header>
-  <div class="brand"><span><svg aria-hidden="true"><use href="{{ asset_url('vendor/icons.svg') }}#send"/></svg></span>TripBuddy</div>
   <div class="intro"><h1>Explore Cairo,<br><em>your way.</em></h1></div>
 </header>
-<main class="account">
+<main class="account" id="content" tabindex="-1">
   <section>
     <a href="{{ url_for('home') }}">← Back to planner</a>
     <h2>{{ title }}</h2>

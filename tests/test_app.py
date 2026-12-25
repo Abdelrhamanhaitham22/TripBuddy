@@ -19,7 +19,7 @@ class PageAssets(HTMLParser):
 def planner_assets(page):
     assets = PageAssets()
     assets.feed(page.get_data(as_text=True))
-    assets.urls.remove("/login")
+    assets.urls.difference_update({"/", "/guide", "/login"})
     assert assets.urls
     return assets.urls
 

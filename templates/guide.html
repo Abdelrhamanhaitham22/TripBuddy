@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Cairo guide{% endblock %}
+{% block content %}
+<main class="guide" id="content" tabindex="-1">
+  <div class="guide-heading">
+    <div class="kicker">{{ icon('map-pin') }} Cairo, Egypt</div>
+    <h1>Cairo guide</h1>
+    {% if places %}
+      <p>{{ places|length }} places to visit. Fees are estimates for international adults.</p>
+    {% else %}
+      <p role="alert">The guide is temporarily unavailable. Please try again shortly.</p>
+    {% endif %}
+  </div>
+  <div class="guide-list">
+    {% for place in places %}
+      <div class="place">
+        <img src="{{ place.image_url }}" alt="" width="84" height="84" loading="lazy">
+        <div>
+          <small>{{ place.category|capitalize }}</small>
+          {% if place.is_hidden_gem %}<strong>{{ icon('gem') }} Hidden gem</strong>{% endif %}
+          <h2>{{ place.name }}</h2>
+          <span class="meta">{{ place.duration_minutes }} min · {{ (place.entry_fee|string ~ ' EGP') if place.entry_fee else 'Free' }}</span>
+        </div>
+        <p>{{ place.description }}</p>
+        <details>
+          <summary>Visiting tips</summary>
+          <p>{{ place.opening_hours }}</p>
+          <p>{{ place.visit_notes }}</p>
+        </details>
+      </div>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}
