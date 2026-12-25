@@ -142,6 +142,18 @@ The current planner runs independently of these services. On December 25, 2026, 
 - [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
 
+### Phase 23 Arabic and English translation
+
+On /assistant, enable Cloudflare AI and choose Translate English to Arabic or
+Translate Arabic to English. Enter up to 800 characters, press Send and use Copy reply.
+Check important translations with a fluent speaker. If the service is unavailable,
+the original text stays in the input for retry. The expandable Egyptian Arabic phrasebook
+works once the page loads, even without AI or JavaScript.
+
+POST /api/assistant with the CSRF header, `ai: true`, source text in `question` and
+`tool` set to `translate_ar` or `translate_en` for the target language. Each request
+shares the free assistant quota and excludes prior exchanges and place matches.
+
 ### Phase 22 personalized Cairo trips
 
 Open **Personalize your route** in the planner. Pick a starting landmark to sort

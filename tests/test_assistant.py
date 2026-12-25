@@ -89,6 +89,7 @@ def test_unconfigured_host_stays_local_even_when_ai_requested(client, ask):
     page = client.get("/assistant")
     assert page.cache_control.no_store and "AI is offline" in page.text
     assert 'id="ai"' not in page.text
+    assert "How much is the ticket?" in page.text and "التذكرة بكام؟" in page.text
     assert ask("Cafes", ai=True).json["mode"] == "guide"
 
 
