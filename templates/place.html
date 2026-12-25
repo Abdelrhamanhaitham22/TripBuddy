@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ place.name }} · Cairo{% endblock %}
+{% block content %}
+<main class="guide detail" id="content" tabindex="-1">
+  <a href="{{ url_for('guide', **filters) }}">← Back to {{ 'results' if filters else 'Cairo guide' }}</a>
+  <section>
+    {% if place.image_url %}<img src="{{ place.image_url }}" alt="" width="108" height="108">{% endif %}
+    <div class="kicker">{{ place.category|capitalize }} · {{ place.area }}</div>
+    <h1>{{ place.name }}</h1>
+    {% if place.is_hidden_gem %}<strong>{{ icon('gem') }} Hidden gem</strong>{% endif %}
+    {% if place.entry_fee is defined %}
+      <p>{{ place.description }}</p>
+      <p class="meta">{{ place.duration_minutes }} min · {{ (place.entry_fee|string ~ ' EGP') if place.entry_fee else 'Free' }} · International adult estimate</p>
+      <h2>Plan your visit</h2>
+      <p>{{ place.opening_hours }}</p>
+      <p>{{ place.visit_notes }}</p>
+      <a href="{{ place.source_url }}">Visitor information</a> · Checked {{ place.verified_at }}
+      {% set map_url = 'https://www.openstreetmap.org/?mlat=' ~ place.latitude ~ '&mlon=' ~ place.longitude %}
+    {% else %}
+      {% if place.tip %}<p>{{ place.tip }}</p>{% endif %}
+      <p>Check prices, opening hours and access directly with the venue.</p>
+      {% if place.category in ('hospital', 'pharmacy') %}
+        <p>This listing does not confirm emergency care or availability.</p>
+      {% endif %}
+      <small><a href="https://www.openstreetmap.org/copyright">{{ data.attribution }}</a> ·
+        <a href="{{ data.license }}">ODbL</a> · {{ data.extract_date }}</small>
+      {% set map_url = 'https://www.openstreetmap.org/' ~ place.id %}
+    {% endif %}
+    <p><a href="{{ map_url }}">{{ icon('map-pin') }} Open map</a> · {{ place.latitude }}, {{ place.longitude }}</p>
+  </section>
+</main>
+{% endblock %}

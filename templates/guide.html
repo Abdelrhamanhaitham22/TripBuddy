@@ -1,20 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Cairo guide{% endblock %}
 {% block content %}
-{% set categories = {'sight': 'More sights', 'restaurant': 'Restaurants', 'cafe': 'Cafés',
-                     'hotel': 'Hotels', 'mall': 'Shopping centers', 'hospital': 'Hospitals',
-                     'pharmacy': 'Pharmacies'} %}
 <main class="guide" id="content" tabindex="-1">
   <div class="guide-heading">
     <div class="kicker">{{ icon('map-pin') }} Cairo, Egypt</div>
     <h1>Cairo guide</h1>
-    {% if attractions %}
+    {% if not unavailable %}
+      {% include "_search.html" %}
       {% set all_places = attractions + listings %}
-      <p>{{ all_places|length }} places · {{ all_places|selectattr('is_hidden_gem')|list|length }} hidden gems</p>
+      {% set gems = all_places|selectattr('is_hidden_gem')|list|length %}
+      <p>{{ all_places|length }} place{{ 's' if all_places|length != 1 }} · {{ gems }} hidden gem{{ 's' if gems != 1 }}</p>
       <div class="guide-links">
-        <a href="#stops">Planner stops</a>
-        <a href="#gems">{{ icon('gem') }} Hidden gems</a>
-        {% for key, label in categories.items() %}
+        {% if attractions %}<a href="#stops">Planner stops</a>{% endif %}
+        <a href="{{ url_for('guide', gems=1) }}">{{ icon('gem') }} Hidden gems</a>
+        {% for key, label in sections.items() %}
           <a href="#{{ key }}">{{ label }}</a>
         {% endfor %}
       </div>
@@ -22,6 +21,9 @@
       <p role="alert">The guide is temporarily unavailable. Please try again shortly.</p>
     {% endif %}
   </div>
+  {% if not unavailable and not attractions and not listings %}
+    <p>No places match these filters. <a href="{{ url_for('guide') }}">Show all places</a></p>
+  {% endif %}
   {% if attractions %}
   <h2 id="stops">Planner stops</h2>
   <p>Admission estimates are for one international adult.</p>
@@ -32,7 +34,7 @@
         <div>
           <small>{{ place.category|capitalize }}</small>
           {% if place.is_hidden_gem %}<strong>{{ icon('gem') }} Hidden gem</strong>{% endif %}
-          <h3>{{ place.name }}</h3>
+          <h3><a href="{{ url_for('place', key=place.id, **filters) }}">{{ place.name }}</a></h3>
           <span class="meta">{{ place.duration_minutes }} min · {{ (place.entry_fee|string ~ ' EGP') if place.entry_fee else 'Free' }}</span>
         </div>
         <p>{{ place.description }}</p>
@@ -45,6 +47,8 @@
       </div>
     {% endfor %}
   </div>
+  {% endif %}
+  {% if listings %}
   <div class="directory-note">
     <b>Before you go</b>
     <p>These extra places are for browsing. Check access, prices and hours directly with each venue.
@@ -52,14 +56,14 @@
     <small>Map listings <a href="https://www.openstreetmap.org/copyright">{{ attribution }}</a>
       · <a href="{{ license }}">ODbL</a> · {{ extract_date }} · Areas are approximate.</small>
   </div>
-  {% for key, label in categories.items() %}
+  {% for key, label in sections.items() %}
     <section id="{{ key }}">
       <div class="section-title">
         <h2>{{ label }}</h2>
         <a href="#content">Back to top</a>
       </div>
       {% if key == 'sight' %}
-        <p id="gems">Hidden gems come first. You’ll also find them marked in the planner stops.</p>
+        <p>Hidden gems appear first.</p>
       {% endif %}
       <div class="guide-list listings">
         {% for item in listings|selectattr('category', 'equalto', key)|sort(attribute='area')|sort(attribute='is_hidden_gem', reverse=true) %}
@@ -67,6 +71,7 @@
             <small>{{ item.area }}</small>
             {% if item.is_hidden_gem %}<strong>{{ icon('gem') }} Hidden gem</strong>{% endif %}
             <h3><a href="https://www.openstreetmap.org/{{ item.id }}">{{ item.name }} {{ icon('map-pin') }}</a></h3>
+            <a class="details-link" href="{{ url_for('place', key=item.id, **filters) }}" aria-label="View details for {{ item.name }}">View details</a>
             {% if item.tip %}<p>{{ item.tip }}</p>{% endif %}
           </article>
         {% endfor %}
