@@ -16,6 +16,10 @@ const labels = {
 };
 let exchanges = [];
 
+function translationTarget() {
+  return tool?.selectedOptions[0].dataset.target || "";
+}
+
 function bubble(label, text, places = []) {
   const box = document.createElement("div");
   const title = document.createElement("strong");
@@ -73,13 +77,15 @@ function showReply(prompt, answer) {
   const label = replyLabel(answer.mode, selected);
   const box = bubble(label, answer.reply, answer.places);
   if (answer.mode === "ai") {
-    exchanges = [...exchanges.slice(-2), prompt, answer.reply];
+    const target = translationTarget();
+    if (target) box.querySelector("p").lang = target;
+    else exchanges = [...exchanges.slice(-2), prompt, answer.reply];
     if (["tasks", "schedule"].includes(selected)) checklist(box, answer.reply);
     addCopyButton(box, answer.reply);
   }
   thread.append(box);
   thread.scrollTop = box.offsetTop - thread.offsetTop;
-  question.value = "";
+  if (!translationTarget() || answer.mode === "ai") question.value = "";
   notice.textContent = "";
 }
 
@@ -110,7 +116,7 @@ async function send(prompt) {
 form.addEventListener("submit", event => {
   event.preventDefault();
   if (question.value.trim()) send(question.value.trim());
-  else notice.textContent = "Enter a question first.";
+  else notice.textContent = "Enter some text first.";
 });
 
 for (const idea of document.querySelectorAll("#ideas button, #example")) {
@@ -127,6 +133,8 @@ function chooseTool() {
   const ask = tool.value === "ask";
   document.querySelector("#ideas").hidden = !ask;
   example.hidden = ask;
+  document.querySelector('label[for="question"]').textContent =
+    translationTarget() ? "Text to translate" : "Ask a question";
   example.textContent = tool.selectedOptions[0].dataset.example;
   question.placeholder = ai.checked ? example.textContent : guidePlaceholder;
 }

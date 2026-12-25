@@ -42,3 +42,13 @@
 #example, #thread button { color: var(--teal); padding: 10px 12px; border: 1px solid var(--line);
   border-radius: 12px; background: white; text-align: start; font-size: 14px; }
 #thread button { margin-top: 8px; }
+.phrasebook { margin-top: 18px; background: white; border: 1px solid var(--line); border-radius: 16px; }
+.phrasebook summary { cursor: pointer; padding: 16px; font-weight: 650; color: var(--teal); }
+.phrasebook div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  padding: 12px 16px;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+}
+.phrasebook [lang=ar] { font-size: 18px; }
