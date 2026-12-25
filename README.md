@@ -47,6 +47,10 @@ The first feasible stop follows guide order. The optional hidden gem preference 
 
 ## Cairo guide
 
+Phase 14 expands [/guide](https://abdelrahman22.pythonanywhere.com/guide) to 152 places and 15 editorial hidden gems. Use the category links for sights, restaurants, cafés, hotels, shopping centers, hospitals and pharmacies. Select a listing name to see it on OpenStreetMap. Verify opening hours and services directly.
+
+[/api/places](https://abdelrahman22.pythonanywhere.com/api/places) returns the active planner attractions and 137 additional directory listings. The listings use OpenStreetMap object paths as IDs and have no assumed price or visit duration. Only the original 15 have planning estimates and appear in the planner endpoints. See [sources and refresh instructions](data/README.md). Deploy the data directory alongside the application. No new packages, migrations or API keys are required.
+
 Run `python -m database.seed` from the project root using the project environment on Python 3.12 with SQLite 3.37 or newer. Edit `data/attractions.json` and assign permanent IDs. Never reuse an ID for another place. Refreshing updates rows in one transaction and hides omitted places from the public guide and planner while keeping references intact. Restore a place with its original ID to reactivate it. Flask exposes the absolute file path through its DATABASE setting.
 
 The 15 entries include four editorial hidden gems and four free visits. Prices estimate one international adult admission in whole EGP. Transport and shopping are extra. The park estimate uses the weekend rate. Al-Muizz covers the monument pass. The Citadel includes the mosque. Qasr El Nil Bridge is assumed free for pedestrians. Opening notes distinguish last admission from closing time. Check prices, prayer times, Ramadan schedules and closures again before the demo.

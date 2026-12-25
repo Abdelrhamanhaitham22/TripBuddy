@@ -381,7 +381,40 @@ nav a { color: #38505b; text-decoration: none; font-size: 14px; font-weight: 620
 .place { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: white; }
 .place img { border-radius: 12px; }
 .place strong { margin-left: 6px; }
-.place h2 { margin: 4px 0; font-size: 20px; letter-spacing: -.02em; }
+.guide h3 { margin: 4px 0; font-size: 20px; letter-spacing: -.02em; }
+.guide h2 { font-size: 27px; }
+.guide, .guide [id] { scroll-margin-top: calc(var(--bar) + 20px); }
+.guide a { color: var(--teal); text-underline-offset: 3px; }
+.guide-links, .section-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.guide-links { margin-bottom: 32px; }
+.guide-links a, .listings article {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+.guide-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 11px 14px;
+  border-radius: 24px;
+  text-decoration: none;
+}
+.guide-links a:hover { background: var(--mint); border-color: var(--teal); }
+.guide-links svg { color: #bf5311; }
+.directory-note { background: var(--mint); padding: 20px; margin-top: 36px; border-radius: 16px; }
+.section-title { justify-content: space-between; margin-top: 36px; }
+.listings { margin-top: 16px; gap: 12px; }
+.listings article { display: block; overflow-wrap: anywhere; }
+.listings h3 { font-size: 17px; }
+.listings a { text-decoration: none; }
+.listings a:hover { text-decoration: underline; }
+.listings svg { width: 17px; height: 17px; vertical-align: middle; }
+.listings strong { margin-left: 8px; }
+.listings p { margin: 8px 0 0; }
 .place > p { grid-column: 1 / -1; margin: 0; }
 .place .meta { font-size: 13px; }
 @media (max-width: 760px) {
