@@ -36,6 +36,7 @@
       <a class="primary" href="{{ url_for('auth.login') }}">Continue to sign in</a>
     {% elif request.endpoint == 'auth.settings' and current_user.is_authenticated %}
       <p>Signed in as <strong>{{ current_user.username }}</strong> · {{ current_user.role }}</p>
+      <a href="{{ url_for('saved.collection') }}">Saved trips &amp; places</a>
       <a href="{{ url_for('profiles.edit') }}">Profile &amp; preferences</a>
       <form method="post" action="{{ url_for('auth.logout') }}">
         {{ token() }}<button>Sign out on all devices</button>
@@ -53,7 +54,7 @@
         <summary>Delete account</summary>
         <form method="post">
           {{ token() }}
-          <p>This permanently removes your account. Type <strong>{{ current_user.username }}</strong> to confirm.</p>
+          <p>This permanently removes your account, profile, favorites and trips. Type <strong>{{ current_user.username }}</strong> to confirm.</p>
           <label>Confirm username<input name="confirm_delete" autocomplete="off" required></label>
           {{ password('current_password', 'Current password', 'current-password') }}
           <button name="action" value="delete">Permanently delete account</button>

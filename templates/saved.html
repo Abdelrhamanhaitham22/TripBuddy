@@ -1,0 +1,42 @@
+{% extends "account.html" %}
+{% block account_body %}
+  <div class="profile-links">
+    <span class="kicker">Private · Only you</span>
+    <a href="{{ url_for('auth.settings') }}">Account</a>
+  </div>
+  <h3>Day trips ({{ trips|length }})</h3>
+  {% for trip in trips %}
+    <details class="saved-trip">
+      <summary>{{ trip.itinerary[0].name }} · {{ trip.expenses.total }} EGP</summary>
+      <p>{{ trip.date }} UTC · {{ trip.total_minutes }} min</p>
+      {% for stop in trip.itinerary %}
+        {% if stop.travel_minutes %}<p class="note">{{ stop.travel_minutes }} min transfer</p>{% endif %}
+        <p><b>{{ loop.index }}. {{ stop.name }}</b><br>
+          {{ stop.duration_minutes }} min · {{ stop.entry_fee }} EGP</p>
+        <p class="note">{{ stop.opening_hours }} · {{ stop.visit_notes }}</p>
+      {% endfor %}
+      <p>Entry {{ trip.expenses.entry_fees }} · Extras {{ trip.expenses.extra_expenses }} · Remaining {{ trip.expenses.remaining }} EGP</p>
+      <form method="post" action="{{ url_for('.forget_trip', trip_id=trip.id) }}">
+        {{ token() }}<button>Remove trip</button>
+      </form>
+    </details>
+  {% else %}
+    <p>Generate a route and choose “Save trip” to keep a copy here.</p>
+  {% endfor %}
+  {% if trips %}<p class="note">Saved estimates may change. Check fees and hours before visiting.</p>{% endif %}
+  <h3>Favorite places ({{ places|length }})</h3>
+  {% for place in places %}
+    <div class="saved-place">
+      <img src="{{ place.image_url }}" width="64" height="64" alt="">
+      <div>
+        <b>{{ place.name }}</b>
+        <p class="note">{{ place.category|capitalize }} · {{ place.entry_fee }} EGP</p>
+        <form method="post" action="{{ url_for('.forget_place', place=place.id) }}">
+          {{ token() }}<button>Remove favorite</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p>Choose “Add favorite” on an itinerary stop to save it here.</p>
+  {% endfor %}
+{% endblock %}

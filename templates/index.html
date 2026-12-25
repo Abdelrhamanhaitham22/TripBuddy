@@ -66,6 +66,13 @@
       <button id="edit">{{ icon('arrow-left') }} Edit trip</button>
       <button id="another">Try another route</button>
     </div>
+    {% if current_user.is_authenticated %}
+      <div class="save-actions" data-token="{{ csrf_token() }}" data-favorites="{{ favorite_ids|tojson }}">
+        <button id="save-trip" data-url="{{ url_for('saved.save') }}">Save trip</button>
+        <a href="{{ url_for('saved.collection') }}">Saved trips &amp; places</a>
+      </div>
+      <p id="save-error" role="alert" hidden></p>
+    {% endif %}
     <p id="route-error" role="alert" hidden></p>
     <h2 tabindex="-1">Your Cairo itinerary</h2>
     <p id="summary" role="status"></p>
@@ -114,6 +121,9 @@
           <p class="hours"></p>
           <p class="notes"></p>
         </details>
+        {% if current_user.is_authenticated %}
+          <button type="button" class="favorite"></button>
+        {% endif %}
         <button type="button" class="locate" hidden>{{ icon('map-pin') }} Show on map</button>
       </article>
     </li>

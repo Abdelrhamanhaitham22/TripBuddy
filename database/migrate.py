@@ -55,7 +55,22 @@ def profiles(db):
     ) STRICT""")
 
 
-MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles)
+def library(db):
+    db.execute("""CREATE TABLE favorites (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        attraction_id INTEGER NOT NULL REFERENCES attractions(id),
+        PRIMARY KEY(user_id, attraction_id)
+    ) STRICT""")
+    db.execute("""CREATE TABLE saved_trips (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        itinerary TEXT NOT NULL
+    ) STRICT""")
+    db.execute("CREATE INDEX trips_owner ON saved_trips(user_id)")
+
+
+MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library)
 
 
 def migrate(path=DATABASE):
