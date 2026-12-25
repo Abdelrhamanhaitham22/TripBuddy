@@ -70,7 +70,15 @@ def library(db):
     db.execute("CREATE INDEX trips_owner ON saved_trips(user_id)")
 
 
-MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library)
+def directory_favorites(db):
+    db.execute("""CREATE TABLE directory_favorites (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        listing_id TEXT NOT NULL,
+        PRIMARY KEY(user_id, listing_id)
+    ) STRICT""")
+
+
+MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library, directory_favorites)
 
 
 def migrate(path=DATABASE):

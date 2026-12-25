@@ -9,6 +9,7 @@ from api import api
 from auth import configure_auth
 from catalog import catalog
 from config import Development, Production
+from database import library
 from database.guide import GuideUnavailable, cairo_directory
 from library import saved
 from services import explore
@@ -88,8 +89,12 @@ def create_app(config=Production):
     @app.get("/places/<path:key>")
     def place(key):
         data = explore.directory()
+        item = explore.find_place(data, key)
+        favorite = current_user.is_authenticated and item["id"] in library.favorite_ids(
+            app.config["DATABASE"], current_user.user_id
+        )
         return render_template(
-            "place.html", place=explore.find_place(data, key), data=data,
+            "place.html", place=item, data=data, favorite=favorite,
             filters=explore.filter_options(request.args),
         )
 

@@ -1,3 +1,5 @@
+import re
+
 from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import CSRFError, CSRFProtect
@@ -101,6 +103,9 @@ def login():
         return page("Sign in", error="Check your username and password."), 401
     session.clear()
     login_user(user, remember=request.form.get("remember") == "on")
+    key = request.args.get("place", "")
+    if re.fullmatch(r"(?:(?:node|way)/)?[1-9][0-9]{0,18}", key):
+        return redirect(url_for("place", key=key), code=303)
     return redirect(url_for("home"), code=303)
 
 

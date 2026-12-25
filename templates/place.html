@@ -27,6 +27,16 @@
       {% set map_url = 'https://www.openstreetmap.org/' ~ place.id %}
     {% endif %}
     <p><a href="{{ map_url }}">{{ icon('map-pin') }} Open map</a> · {{ place.latitude }}, {{ place.longitude }}</p>
+    {% if current_user.is_authenticated %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="primary" name="action" value="{{ 'remove' if favorite else 'add' }}">
+          {{ 'Remove favorite' if favorite else 'Add favorite' }}
+        </button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login', place=place.id) }}">Sign in to add a favorite</a>
+    {% endif %}
   </section>
 </main>
 {% endblock %}
