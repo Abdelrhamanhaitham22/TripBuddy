@@ -142,6 +142,12 @@ The current planner runs independently of these services. On December 25, 2026, 
 - [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
 
+### Phase 20 assistant
+
+Open /assistant for Cairo guide matching in English or Arabic. AI is opt-in and needs a dedicated Workers Free account. Never connect a paid account, enable billing or buy credits. Use the [Workers AI REST setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) with only Workers AI Read and Edit on that account. Store the account ID and token on separate lines in ~/.tripbuddy-workers-free (mode 600, outside the project). Never commit or paste credentials into chat. Remove the file to disconnect and revoke the token in Cloudflare.
+
+When selected, Gemma 4 receives the question, up to two recent AI exchanges and up to three public guide matches. No profile, saved trip or device location is attached. TripBuddy stores no transcripts. Clear chat or turn AI off to reset context. POST /api/assistant requires a CSRF header and JSON containing question (up to 800 characters), optional history (alternating question and answer strings) and ai (true for inference). The service limits AI requests to eight per address and forty overall per 15 minutes. Provider failure, including quota exhaustion, falls back to labeled guide results. To verify activation, enable AI and ask a question in each language. Check for the TripBuddy AI label.
+
 ### Phase 11 accounts
 
 Planning still works as a guest. Choose **Sign in → Create account** and save the single-use recovery code in a password manager. There is no email or SMS recovery. A password change or recovery replaces the code and signs out all devices. Losing both the password and code prevents self-service recovery. Remember me sets a 14-day browser cookie. Sign out on shared devices.
@@ -166,7 +172,7 @@ On wider screens, the map stays beside the route as you scroll. On phones it app
 
 ### Initial deployment
 
-Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py auth.py profiles.py library.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
+Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py assistant.py auth.py profiles.py library.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
 
 In the hosting Bash console run
 

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Travel assistant{% endblock %}
+{% block assets %}
+  <link rel="stylesheet" href="{{ asset_url('css/assistant.css') }}">
+  <script defer src="{{ asset_url('js/assistant.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="chat" id="content" tabindex="-1">
+  <div class="kicker">{{ icon('send') }} English &amp; العربية</div>
+  <h1>Ask TripBuddy</h1>
+  <noscript>Enable JavaScript for chat or <a href="{{ url_for('guide') }}">search the Cairo guide</a>.</noscript>
+  <form id="chat" action="{{ url_for('assistant.chat') }}" method="post" data-token="{{ csrf_token() }}" autocomplete="off">
+    {% if connected %}
+      <label><input type="checkbox" id="ai"> Use Cloudflare AI for general questions, drafts and planning</label>
+      <small>With AI on, your question and up to two previous AI exchanges go to Cloudflare. Avoid sensitive details. Check important answers.</small>
+    {% else %}
+      <strong>Cairo guide only · AI is offline</strong>
+    {% endif %}
+    <div id="thread" role="log" aria-label="Conversation" tabindex="0"></div>
+    <div id="ideas">
+      <button type="button">Free attractions</button>
+      <button type="button">Hidden gems</button>
+      <button type="button" lang="ar" dir="rtl">فنادق في القاهرة</button>
+    </div>
+    <label for="question">Ask a question</label>
+    <textarea id="question" dir="auto" maxlength="800" rows="3" required placeholder="Search Cairo by name or type of place…"></textarea>
+    <div class="actions">
+      <button type="button" id="clear">Clear chat</button>
+      <button class="primary">Send {{ icon('send') }}</button>
+    </div>
+    <div role="status"></div>
+    <small>TripBuddy keeps the conversation on this page only. Clear it before sharing your device.</small>
+  </form>
+  <p>Explore the <a href="{{ url_for('guide') }}">Cairo guide</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+</main>
+{% endblock %}

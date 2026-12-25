@@ -14,7 +14,7 @@ def ask(client, tmp_path):
     path = tmp_path / "workers"
     path.write_text("a" * 32 + "\n" + "test-token-only-for-requests")
     client.application.config["WORKERS_FREE_FILE"] = path
-    token = re.search(r'name="csrf_token" value="([^"]+)"', client.get("/login").text)[1]
+    token = re.search(r'data-token="([^"]+)"', client.get("/assistant").text)[1]
 
     def send(question, **fields):
         return client.post("/api/assistant", json=dict(question=question, **fields),
@@ -79,3 +79,11 @@ def test_ninth_request_stays_local_until_address_limit_expires(ask):
         assert ask("Hello", ai=True).json["mode"] == "limited"
         clock.return_value = 1900
         assert ask("Hello", ai=True).json["mode"] == "ai"
+
+
+def test_unconfigured_host_stays_local_even_when_ai_requested(client, ask):
+    client.application.config["WORKERS_FREE_FILE"].unlink()
+    page = client.get("/assistant")
+    assert page.cache_control.no_store and "AI is offline" in page.text
+    assert 'id="ai"' not in page.text
+    assert ask("Cafes", ai=True).json["mode"] == "guide"

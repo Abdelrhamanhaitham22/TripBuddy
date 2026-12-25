@@ -22,6 +22,7 @@
       <div class="destinations">
         {{ destination('home', 'Plan a trip') }}
         {{ destination('guide', 'Cairo guide') }}
+        {{ destination('assistant.page', 'Assistant') }}
         {% if current_user.is_authenticated %}
           {{ destination('saved.collection', 'Saved') }}
           {{ destination('profiles.edit', 'Profile') }}
