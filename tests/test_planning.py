@@ -85,6 +85,10 @@ def test_gem_then_nearest_affordable_visit_including_transfer(client, minutes, b
         "interests": ["history", "culture"], "include_hidden_gems": True,
     }).json
     assert [stop["id"] for stop in trip["itinerary"]] == ids
+    guide = {place["id"]: place for place in client.get("/api/attractions").json}
+    for stop in trip["itinerary"]:
+        landmark = guide[stop["id"]]
+        assert (stop["latitude"], stop["longitude"]) == (landmark["latitude"], landmark["longitude"])
     assert trip["travel_minutes"] == {2: 15, 14: 18}[ids[1]]
     assert trip["total_minutes"] == {2: 195, 14: 168}[ids[1]]
     assert trip["remaining_minutes"] == minutes - trip["total_minutes"]

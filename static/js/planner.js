@@ -27,6 +27,11 @@ function money(amount) {
   return amount.toLocaleString("en-US") + " EGP";
 }
 
+function visitSummary(stop) {
+  const admission = stop.entry_fee ? money(stop.entry_fee) : "Free";
+  return duration(stop.duration_minutes) + " · " + admission;
+}
+
 function stopCard(stop) {
   const card = document.querySelector("#stop").content.cloneNode(true);
   const transfer = card.querySelector(".transfer");
@@ -35,8 +40,7 @@ function stopCard(stop) {
   card.querySelector("img").src = stop.image_url;
   card.querySelector("strong").hidden = !stop.is_hidden_gem;
   card.querySelector("h3").textContent = stop.name;
-  const admission = stop.entry_fee ? money(stop.entry_fee) : "Free";
-  card.querySelector(".meta").textContent = duration(stop.duration_minutes) + " · " + admission;
+  card.querySelector(".meta").textContent = visitSummary(stop);
   card.querySelector(".description").textContent = stop.description;
   card.querySelector(".hours").textContent = stop.opening_hours;
   card.querySelector(".notes").textContent = stop.visit_notes;
@@ -61,6 +65,7 @@ function displayPlan(plan) {
   results.querySelector("#left").textContent = money(plan.expenses.remaining);
   results.querySelector("ol").replaceChildren(...plan.itinerary.map(stopCard));
   showPanel(results);
+  showTripMap(plan.itinerary);
 }
 
 function showMessage(message) {
@@ -110,4 +115,7 @@ async function generateTrip(event) {
 
 form.addEventListener("submit", generateTrip);
 form.addEventListener("input", () => { alertBox.hidden = true; });
-document.querySelector("#edit").addEventListener("click", () => showPanel(form));
+document.querySelector("#edit").addEventListener("click", () => {
+  clearTripMap();
+  showPanel(form);
+});
