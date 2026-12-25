@@ -1,0 +1,1251 @@
+{
+  "attribution": "© OpenStreetMap contributors",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "extract_date": "2026-12-24",
+  "listings": [
+    {
+      "id": "node/1241056159",
+      "name": "House of Zaynab Khatun",
+      "category": "sight",
+      "area": "Historic Cairo",
+      "latitude": 30.044749,
+      "longitude": 31.263556,
+      "is_hidden_gem": true,
+      "tip": "Compare the carved wooden screens from the courtyard if it is open."
+    },
+    {
+      "id": "node/1241056170",
+      "name": "House of Sitt Wasila",
+      "category": "sight",
+      "area": "Historic Cairo",
+      "latitude": 30.044982,
+      "longitude": 31.262645,
+      "is_hidden_gem": true,
+      "tip": "Pair this historic house with nearby Zaynab Khatun on a short walk."
+    },
+    {
+      "id": "node/670115369",
+      "name": "Om Kalthom Museum",
+      "category": "sight",
+      "area": "Roda Island",
+      "latitude": 30.007622,
+      "longitude": 31.224884,
+      "is_hidden_gem": true,
+      "tip": "Leave time for a riverside walk by the Nilometer after exploring the singer's story."
+    },
+    {
+      "id": "node/13337968891",
+      "name": "Bayt al-Sinnari",
+      "category": "sight",
+      "area": "Sayyida Zeinab",
+      "latitude": 30.032964,
+      "longitude": 31.242819,
+      "is_hidden_gem": true,
+      "tip": "Check the cultural programme before making the trip to this historic home."
+    },
+    {
+      "id": "node/12204790085",
+      "name": "Gamal Abdel Nasser Museum",
+      "category": "sight",
+      "area": "Heliopolis",
+      "latitude": 30.086546,
+      "longitude": 31.310687,
+      "is_hidden_gem": true,
+      "tip": "Look for the personal side of Egyptian politics in the former president's home."
+    },
+    {
+      "id": "node/12802396501",
+      "name": "Sabil-Kuttab of Abdel Rahman Katkhuda",
+      "category": "sight",
+      "area": "Historic Cairo",
+      "latitude": 30.050709,
+      "longitude": 31.261593,
+      "is_hidden_gem": true,
+      "tip": "Pause outside to spot how the fountain and school share a corner facade."
+    },
+    {
+      "id": "node/14310894630",
+      "name": "Museum of Islamic Ceramics",
+      "category": "sight",
+      "area": "Zamalek",
+      "latitude": 30.056399,
+      "longitude": 31.223095,
+      "is_hidden_gem": true,
+      "tip": "Check reopening information before visiting this ceramics collection in Zamalek."
+    },
+    {
+      "id": "way/29974285",
+      "name": "Mustafa Kamel Museum",
+      "category": "sight",
+      "area": "El Khalifa",
+      "latitude": 30.029699,
+      "longitude": 31.257229,
+      "is_hidden_gem": true,
+      "tip": "Pair this memorial museum with a walk around the Citadel area."
+    },
+    {
+      "id": "way/97937687",
+      "name": "Royal Carriages Museum",
+      "category": "sight",
+      "area": "Bulaq",
+      "latitude": 30.055384,
+      "longitude": 31.231107,
+      "is_hidden_gem": true,
+      "tip": "Look for the details on the wheels and harnesses of the royal coaches."
+    },
+    {
+      "id": "way/1243656706",
+      "name": "Aisha Fahmy Palace",
+      "category": "sight",
+      "area": "Zamalek",
+      "latitude": 30.058955,
+      "longitude": 31.224938,
+      "is_hidden_gem": true,
+      "tip": "Check for a current exhibition before heading to this Nile-side palace."
+    },
+    {
+      "id": "way/1502766907",
+      "name": "The Tree of Virgin Mary",
+      "category": "sight",
+      "area": "Matariya",
+      "latitude": 30.12055,
+      "longitude": 31.308868,
+      "is_hidden_gem": true,
+      "tip": "Combine this stop with a walk through Matariya and confirm compound access first."
+    },
+    {
+      "id": "node/432875456",
+      "name": "Egyptian Geological Museum",
+      "category": "sight",
+      "area": "Old Cairo",
+      "latitude": 29.996185,
+      "longitude": 31.228725,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4214196244",
+      "name": "Corniche of Mokattam",
+      "category": "sight",
+      "area": "Mokattam",
+      "latitude": 30.016116,
+      "longitude": 31.275711,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/24749059",
+      "name": "El Azhar Mosque",
+      "category": "sight",
+      "area": "Historic Cairo",
+      "latitude": 30.045816,
+      "longitude": 31.262972,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/24886453",
+      "name": "Baron Empain Palace",
+      "category": "sight",
+      "area": "Heliopolis",
+      "latitude": 30.086647,
+      "longitude": 31.330243,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/24942979",
+      "name": "Abdin Palace",
+      "category": "sight",
+      "area": "Abdeen",
+      "latitude": 30.042681,
+      "longitude": 31.247403,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/25049783",
+      "name": "Unknown Soldier Memorial",
+      "category": "sight",
+      "area": "Nasr City",
+      "latitude": 30.065496,
+      "longitude": 31.313828,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/29421571",
+      "name": "Ayyubid Historic Wall",
+      "category": "sight",
+      "area": "Historic Cairo",
+      "latitude": 30.040425,
+      "longitude": 31.263151,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/34209128",
+      "name": "October War Panorama",
+      "category": "sight",
+      "area": "Salah Salem Road",
+      "latitude": 30.074299,
+      "longitude": 31.306851,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/35090927",
+      "name": "Sakakini Palace",
+      "category": "sight",
+      "area": "Daher",
+      "latitude": 30.065871,
+      "longitude": 31.266238,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/197960952",
+      "name": "Cavern Church, and The Martyrs Sergius and Bacchus",
+      "category": "sight",
+      "area": "Old Cairo",
+      "latitude": 30.006288,
+      "longitude": 31.230618,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/767933342",
+      "name": "Cairo Tower",
+      "category": "sight",
+      "area": "Gezira",
+      "latitude": 30.046045,
+      "longitude": 31.224334,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/775853319",
+      "name": "Bab Zuweila",
+      "category": "sight",
+      "area": "Historic Cairo",
+      "latitude": 30.042791,
+      "longitude": 31.257836,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/1240459640",
+      "name": "Ben Ezra Synagogue",
+      "category": "sight",
+      "area": "Old Cairo",
+      "latitude": 30.00574,
+      "longitude": 31.231062,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/1244575533",
+      "name": "Saint George's Church",
+      "category": "sight",
+      "area": "Old Cairo",
+      "latitude": 30.006478,
+      "longitude": 31.230106,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/1244575543",
+      "name": "Saint Barbara Church",
+      "category": "sight",
+      "area": "Old Cairo",
+      "latitude": 30.006187,
+      "longitude": 31.231363,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/9175406749",
+      "name": "Tahrir Square Obelisk",
+      "category": "sight",
+      "area": "Downtown",
+      "latitude": 30.04442,
+      "longitude": 31.235762,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/310068764",
+      "name": "El Geyoushy Mosque",
+      "category": "sight",
+      "area": "El Khalifa",
+      "latitude": 30.022124,
+      "longitude": 31.268371,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/97229402",
+      "name": "Museum of Egyptian Modern Art",
+      "category": "sight",
+      "area": "Gezira",
+      "latitude": 30.042714,
+      "longitude": 31.22302,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/10024425991",
+      "name": "Contemporary Image Collective (CIC)",
+      "category": "sight",
+      "area": "Downtown",
+      "latitude": 30.049834,
+      "longitude": 31.240308,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/366467852",
+      "name": "Maison Thomas",
+      "category": "restaurant",
+      "area": "Zamalek",
+      "latitude": 30.059169,
+      "longitude": 31.224175,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/392331561",
+      "name": "Petit Palmyra",
+      "category": "restaurant",
+      "area": "Heliopolis",
+      "latitude": 30.092291,
+      "longitude": 31.323509,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/442350017",
+      "name": "Pizza Hut",
+      "category": "restaurant",
+      "area": "Nasr City",
+      "latitude": 30.068019,
+      "longitude": 31.344702,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/513586595",
+      "name": "Chili's",
+      "category": "restaurant",
+      "area": "Gezira",
+      "latitude": 30.048483,
+      "longitude": 31.228467,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/513586597",
+      "name": "Studio Misr",
+      "category": "restaurant",
+      "area": "Gezira",
+      "latitude": 30.048032,
+      "longitude": 31.228507,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/670111590",
+      "name": "Nile Peking",
+      "category": "restaurant",
+      "area": "Roda Island",
+      "latitude": 30.006778,
+      "longitude": 31.225853,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/688095856",
+      "name": "Zahret el Sham",
+      "category": "restaurant",
+      "area": "Roda Island",
+      "latitude": 30.022963,
+      "longitude": 31.22604,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/969756336",
+      "name": "Fish Market",
+      "category": "restaurant",
+      "area": "Heliopolis",
+      "latitude": 30.085808,
+      "longitude": 31.336933,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/1259516982",
+      "name": "Prince Restaurant",
+      "category": "restaurant",
+      "area": "Downtown",
+      "latitude": 30.046915,
+      "longitude": 31.241433,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/1399692058",
+      "name": "TGI Fridays",
+      "category": "restaurant",
+      "area": "Roda Island",
+      "latitude": 30.025692,
+      "longitude": 31.218324,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2189631914",
+      "name": "Cairo Kitchen",
+      "category": "restaurant",
+      "area": "Zamalek",
+      "latitude": 30.059998,
+      "longitude": 31.221083,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2228665957",
+      "name": "El Menofy",
+      "category": "restaurant",
+      "area": "Zahraa El Maadi",
+      "latitude": 29.9837,
+      "longitude": 31.320472,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2576939225",
+      "name": "Koshary Al-Dabbour",
+      "category": "restaurant",
+      "area": "Nasr City",
+      "latitude": 30.059075,
+      "longitude": 31.303147,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2576939860",
+      "name": "Al-Shabrawy",
+      "category": "restaurant",
+      "area": "Nasr City",
+      "latitude": 30.059149,
+      "longitude": 31.303222,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2576940954",
+      "name": "Koshari Masr",
+      "category": "restaurant",
+      "area": "Nasr City",
+      "latitude": 30.059145,
+      "longitude": 31.302916,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2789855480",
+      "name": "Felfela",
+      "category": "restaurant",
+      "area": "Downtown",
+      "latitude": 30.046583,
+      "longitude": 31.238197,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2955198268",
+      "name": "El Gahsh",
+      "category": "restaurant",
+      "area": "Sayyida Zeinab",
+      "latitude": 30.030588,
+      "longitude": 31.245065,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3157879892",
+      "name": "Sobhy El Haty",
+      "category": "restaurant",
+      "area": "Heliopolis",
+      "latitude": 30.108705,
+      "longitude": 31.327599,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3157879893",
+      "name": "Kabab Shaker",
+      "category": "restaurant",
+      "area": "Heliopolis",
+      "latitude": 30.109056,
+      "longitude": 31.336817,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3268077561",
+      "name": "Spectra",
+      "category": "restaurant",
+      "area": "Heliopolis",
+      "latitude": 30.089224,
+      "longitude": 31.312687,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3796625093",
+      "name": "Abou El Seed",
+      "category": "restaurant",
+      "area": "Zamalek",
+      "latitude": 30.059444,
+      "longitude": 31.224249,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4286090989",
+      "name": "Didos Al Dente",
+      "category": "restaurant",
+      "area": "Zamalek",
+      "latitude": 30.068825,
+      "longitude": 31.219363,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4556015994",
+      "name": "Abou shakra",
+      "category": "restaurant",
+      "area": "Heliopolis",
+      "latitude": 30.084644,
+      "longitude": 31.327491,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4609585823",
+      "name": "El Borg Seafood Restaurant",
+      "category": "restaurant",
+      "area": "Nasr City",
+      "latitude": 30.05214,
+      "longitude": 31.327649,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4674795492",
+      "name": "Eish wa Malh",
+      "category": "restaurant",
+      "area": "Downtown",
+      "latitude": 30.051022,
+      "longitude": 31.243695,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/331150968",
+      "name": "Al Horreya Cafe",
+      "category": "cafe",
+      "area": "Downtown",
+      "latitude": 30.045226,
+      "longitude": 31.24046,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/366456632",
+      "name": "Cilantro",
+      "category": "cafe",
+      "area": "Zamalek",
+      "latitude": 30.064713,
+      "longitude": 31.215795,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/366472696",
+      "name": "Simonds",
+      "category": "cafe",
+      "area": "Zamalek",
+      "latitude": 30.059648,
+      "longitude": 31.222402,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/602469414",
+      "name": "Costa Coffee",
+      "category": "cafe",
+      "area": "Heliopolis",
+      "latitude": 30.0904,
+      "longitude": 31.315729,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/972350132",
+      "name": "Beano's",
+      "category": "cafe",
+      "area": "Heliopolis",
+      "latitude": 30.090266,
+      "longitude": 31.323601,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/1262216203",
+      "name": "Café Riche",
+      "category": "cafe",
+      "area": "Downtown",
+      "latitude": 30.046968,
+      "longitude": 31.238239,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/1262216226",
+      "name": "Groppi",
+      "category": "cafe",
+      "area": "Downtown",
+      "latitude": 30.047602,
+      "longitude": 31.238069,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/1454011105",
+      "name": "NOLA Cupcakes",
+      "category": "cafe",
+      "area": "Zamalek",
+      "latitude": 30.061355,
+      "longitude": 31.222777,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/1912904268",
+      "name": "Kunst Gallery and Cafe",
+      "category": "cafe",
+      "area": "Downtown",
+      "latitude": 30.049914,
+      "longitude": 31.242014,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2228665969",
+      "name": "La Poire",
+      "category": "cafe",
+      "area": "Zahraa El Maadi",
+      "latitude": 29.983694,
+      "longitude": 31.320342,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2229263085",
+      "name": "Mandarine Koueider",
+      "category": "cafe",
+      "area": "Zamalek",
+      "latitude": 30.062536,
+      "longitude": 31.219901,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3220050770",
+      "name": "Café Al Bustan",
+      "category": "cafe",
+      "area": "Downtown",
+      "latitude": 30.046877,
+      "longitude": 31.238698,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3311930429",
+      "name": "Coffee Island",
+      "category": "cafe",
+      "area": "Zamalek",
+      "latitude": 30.059023,
+      "longitude": 31.224517,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3323245675",
+      "name": "Coffee Berry",
+      "category": "cafe",
+      "area": "Zamalek",
+      "latitude": 30.059397,
+      "longitude": 31.222983,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3441497146",
+      "name": "Pottery Cafe",
+      "category": "cafe",
+      "area": "Zamalek",
+      "latitude": 30.064526,
+      "longitude": 31.215752,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4253301691",
+      "name": "Starbucks",
+      "category": "cafe",
+      "area": "Nasr City",
+      "latitude": 30.068973,
+      "longitude": 31.344491,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4563423690",
+      "name": "Om Kolthom",
+      "category": "cafe",
+      "area": "Nasr City",
+      "latitude": 30.069152,
+      "longitude": 31.336589,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/5585377321",
+      "name": "Al Lord Cafe",
+      "category": "cafe",
+      "area": "Historic Cairo",
+      "latitude": 30.053167,
+      "longitude": 31.26236,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/6076351585",
+      "name": "Layaly Zaman Cafe",
+      "category": "cafe",
+      "area": "Nasr City",
+      "latitude": 30.064119,
+      "longitude": 31.350577,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/6188718574",
+      "name": "Four Fat Ladies",
+      "category": "cafe",
+      "area": "Zamalek",
+      "latitude": 30.06102,
+      "longitude": 31.222548,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/366451946",
+      "name": "Hotel Longchamps",
+      "category": "hotel",
+      "area": "Zamalek",
+      "latitude": 30.063858,
+      "longitude": 31.219114,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/366456417",
+      "name": "Om Kalthoom Hotel",
+      "category": "hotel",
+      "area": "Zamalek",
+      "latitude": 30.06456,
+      "longitude": 31.215929,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/387488353",
+      "name": "Pension Roma",
+      "category": "hotel",
+      "area": "Downtown",
+      "latitude": 30.051514,
+      "longitude": 31.244547,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/412052757",
+      "name": "Baron Hotel",
+      "category": "hotel",
+      "area": "Heliopolis",
+      "latitude": 30.08603,
+      "longitude": 31.33152,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/679752615",
+      "name": "Hotel Beirut",
+      "category": "hotel",
+      "area": "Heliopolis",
+      "latitude": 30.093251,
+      "longitude": 31.327893,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/961972426",
+      "name": "Novotel",
+      "category": "hotel",
+      "area": "Cairo Airport",
+      "latitude": 30.121351,
+      "longitude": 31.402144,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/1454018630",
+      "name": "Horus House Hotel",
+      "category": "hotel",
+      "area": "Zamalek",
+      "latitude": 30.063772,
+      "longitude": 31.219273,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3516825690",
+      "name": "Arabian Nights",
+      "category": "hotel",
+      "area": "Historic Cairo",
+      "latitude": 30.04864,
+      "longitude": 31.267267,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3887776725",
+      "name": "Le Méridien Cairo Airport",
+      "category": "hotel",
+      "area": "Cairo Airport",
+      "latitude": 30.113719,
+      "longitude": 31.395346,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/5860416101",
+      "name": "Golden Carven Hotel",
+      "category": "hotel",
+      "area": "Heliopolis",
+      "latitude": 30.088009,
+      "longitude": 31.33882,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/6259174685",
+      "name": "The Square Boutique Hotel",
+      "category": "hotel",
+      "area": "Downtown",
+      "latitude": 30.047275,
+      "longitude": 31.238954,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/6536532864",
+      "name": "The Guard Hotel",
+      "category": "hotel",
+      "area": "Nozha",
+      "latitude": 30.08334,
+      "longitude": 31.379777,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/6536546164",
+      "name": "Le Riad Hotel de Charme",
+      "category": "hotel",
+      "area": "Historic Cairo",
+      "latitude": 30.052186,
+      "longitude": 31.26176,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/7657462185",
+      "name": "Cosmopolitan Hotel",
+      "category": "hotel",
+      "area": "Downtown",
+      "latitude": 30.047706,
+      "longitude": 31.240343,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/9612802978",
+      "name": "Four Seasons Hotel Cairo at Nile Plaza",
+      "category": "hotel",
+      "area": "Garden City",
+      "latitude": 30.036227,
+      "longitude": 31.229373,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/9612949911",
+      "name": "The Gabriel Hotel",
+      "category": "hotel",
+      "area": "Nozha",
+      "latitude": 30.103194,
+      "longitude": 31.386345,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/9838004886",
+      "name": "Cairo World Trade Center Hotel & Residences",
+      "category": "hotel",
+      "area": "Bulaq",
+      "latitude": 30.064312,
+      "longitude": 31.22815,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/10933640206",
+      "name": "Tahrir Plaza Suites Hotel",
+      "category": "hotel",
+      "area": "Downtown",
+      "latitude": 30.048647,
+      "longitude": 31.234863,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/11161691150",
+      "name": "Cleopatra Hotel",
+      "category": "hotel",
+      "area": "Downtown",
+      "latitude": 30.046297,
+      "longitude": 31.235355,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/11341798569",
+      "name": "Eileen Hotel Cairo",
+      "category": "hotel",
+      "area": "Downtown",
+      "latitude": 30.045988,
+      "longitude": 31.239429,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/411895460",
+      "name": "Cairo Specialized Hospital",
+      "category": "hospital",
+      "area": "Heliopolis",
+      "latitude": 30.094513,
+      "longitude": 31.317617,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/452376256",
+      "name": "Al-Nozha Al-Dawly",
+      "category": "hospital",
+      "area": "Nozha",
+      "latitude": 30.105883,
+      "longitude": 31.366132,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/663080305",
+      "name": "Al-Muqattam Hospital",
+      "category": "hospital",
+      "area": "Sayyida Zeinab",
+      "latitude": 30.020907,
+      "longitude": 31.243175,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/678457937",
+      "name": "El Merghany hospital",
+      "category": "hospital",
+      "area": "Heliopolis",
+      "latitude": 30.081507,
+      "longitude": 31.331741,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/741702670",
+      "name": "Egypt Air Hospital",
+      "category": "hospital",
+      "area": "Heliopolis",
+      "latitude": 30.091848,
+      "longitude": 31.348916,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/903481454",
+      "name": "Al-Ramad Hospital",
+      "category": "hospital",
+      "area": "Roda Island",
+      "latitude": 30.015254,
+      "longitude": 31.215657,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/2268006755",
+      "name": "Al-Nour Al-Mohammady Hospital",
+      "category": "hospital",
+      "area": "Matariya",
+      "latitude": 30.126939,
+      "longitude": 31.307752,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4302150189",
+      "name": "Manshiet El Bakry General Hospital",
+      "category": "hospital",
+      "area": "Heliopolis",
+      "latitude": 30.091745,
+      "longitude": 31.30658,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4362086147",
+      "name": "Petroleum Hospital",
+      "category": "hospital",
+      "area": "Nasr City",
+      "latitude": 30.064698,
+      "longitude": 31.346504,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4557847093",
+      "name": "Shaker Hospital",
+      "category": "hospital",
+      "area": "Heliopolis",
+      "latitude": 30.094192,
+      "longitude": 31.335288,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4643156891",
+      "name": "El helmya hospital",
+      "category": "hospital",
+      "area": "Helmeyet El Zaitoun",
+      "latitude": 30.11304,
+      "longitude": 31.318157,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/5147555621",
+      "name": "Future Specialist Hospital",
+      "category": "hospital",
+      "area": "Heliopolis",
+      "latitude": 30.099134,
+      "longitude": 31.345396,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/5383244422",
+      "name": "Golf Memorial Hospital",
+      "category": "hospital",
+      "area": "Heliopolis",
+      "latitude": 30.079024,
+      "longitude": 31.337284,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/5475557322",
+      "name": "Magrabi Eye Hospital",
+      "category": "hospital",
+      "area": "Sayyida Zeinab",
+      "latitude": 30.023297,
+      "longitude": 31.251398,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/6586989894",
+      "name": "El Batol Hospital",
+      "category": "hospital",
+      "area": "Shubra",
+      "latitude": 30.094755,
+      "longitude": 31.249097,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/442290095",
+      "name": "Makram pharmacy",
+      "category": "pharmacy",
+      "area": "Nasr City",
+      "latitude": 30.064144,
+      "longitude": 31.344498,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/442337967",
+      "name": "Sandy pharmacy",
+      "category": "pharmacy",
+      "area": "Nasr City",
+      "latitude": 30.066257,
+      "longitude": 31.342993,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/454605099",
+      "name": "Seif",
+      "category": "pharmacy",
+      "area": "Heliopolis",
+      "latitude": 30.084069,
+      "longitude": 31.327918,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/961963619",
+      "name": "Care pharmacy",
+      "category": "pharmacy",
+      "area": "Heliopolis",
+      "latitude": 30.095947,
+      "longitude": 31.342059,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/969756331",
+      "name": "Al-Quds pharmacy",
+      "category": "pharmacy",
+      "area": "Heliopolis",
+      "latitude": 30.085041,
+      "longitude": 31.338637,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/3323245676",
+      "name": "Gomhouria Pharmacy",
+      "category": "pharmacy",
+      "area": "Zamalek",
+      "latitude": 30.060219,
+      "longitude": 31.221308,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4557789091",
+      "name": "Shatila Pharmacy",
+      "category": "pharmacy",
+      "area": "Heliopolis",
+      "latitude": 30.094735,
+      "longitude": 31.334657,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/4707182091",
+      "name": "Rana Pharmacy",
+      "category": "pharmacy",
+      "area": "Hadayeq El Qobba",
+      "latitude": 30.091103,
+      "longitude": 31.272557,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/5188671862",
+      "name": "Mira Pharmacy",
+      "category": "pharmacy",
+      "area": "Zamalek",
+      "latitude": 30.066025,
+      "longitude": 31.216471,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/5862591299",
+      "name": "Faten Pharmacy",
+      "category": "pharmacy",
+      "area": "Nasr City",
+      "latitude": 30.065465,
+      "longitude": 31.322765,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/9431633202",
+      "name": "El Esaaf Pharmacy-Ramsis",
+      "category": "pharmacy",
+      "area": "Downtown",
+      "latitude": 30.050535,
+      "longitude": 31.243245,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/10280542701",
+      "name": "Al-Safa pharmacy",
+      "category": "pharmacy",
+      "area": "Heliopolis",
+      "latitude": 30.082765,
+      "longitude": 31.337481,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/11335566989",
+      "name": "Al-Marwa Pharmacy",
+      "category": "pharmacy",
+      "area": "Heliopolis",
+      "latitude": 30.078724,
+      "longitude": 31.326829,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/11363423869",
+      "name": "El Ezaby Pharmacy",
+      "category": "pharmacy",
+      "area": "Nasr City",
+      "latitude": 30.048846,
+      "longitude": 31.373577,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/12279357505",
+      "name": "Mohamed Salama Pharmacy",
+      "category": "pharmacy",
+      "area": "Zamalek",
+      "latitude": 30.060214,
+      "longitude": 31.223142,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/9837910512",
+      "name": "Technology Mall",
+      "category": "mall",
+      "area": "Nasr City",
+      "latitude": 30.050955,
+      "longitude": 31.348158,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "node/10298573002",
+      "name": "Sednaoui Mall",
+      "category": "mall",
+      "area": "Downtown",
+      "latitude": 30.053355,
+      "longitude": 31.251372,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/38449286",
+      "name": "Tiba Mall",
+      "category": "mall",
+      "area": "Nasr City",
+      "latitude": 30.067464,
+      "longitude": 31.329826,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/39700935",
+      "name": "Talaat Harb Mall",
+      "category": "mall",
+      "area": "Downtown",
+      "latitude": 30.050102,
+      "longitude": 31.23994,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/40287031",
+      "name": "Arkadia Mall",
+      "category": "mall",
+      "area": "Bulaq",
+      "latitude": 30.069746,
+      "longitude": 31.227094,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/45857738",
+      "name": "Carrefour CityCentre",
+      "category": "mall",
+      "area": "Zahraa El Maadi",
+      "latitude": 29.982387,
+      "longitude": 31.316152,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/97145191",
+      "name": "Ramses Mall",
+      "category": "mall",
+      "area": "Downtown",
+      "latitude": 30.051252,
+      "longitude": 31.232792,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/98308861",
+      "name": "Al-Bustan Commercial Center",
+      "category": "mall",
+      "area": "Downtown",
+      "latitude": 30.045663,
+      "longitude": 31.238669,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/99682702",
+      "name": "Sun City Mall",
+      "category": "mall",
+      "area": "Nozha",
+      "latitude": 30.102986,
+      "longitude": 31.386718,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/99722211",
+      "name": "Souk Fustat",
+      "category": "mall",
+      "area": "Old Cairo",
+      "latitude": 30.008551,
+      "longitude": 31.23145,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/284147372",
+      "name": "City Stars Mall",
+      "category": "mall",
+      "area": "Nasr City",
+      "latitude": 30.072987,
+      "longitude": 31.345724,
+      "is_hidden_gem": false
+    },
+    {
+      "id": "way/376242531",
+      "name": "Yamama Center",
+      "category": "mall",
+      "area": "Zamalek",
+      "latitude": 30.063862,
+      "longitude": 31.220801,
+      "is_hidden_gem": false
+    }
+  ]
+}

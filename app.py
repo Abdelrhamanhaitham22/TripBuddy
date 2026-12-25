@@ -9,7 +9,7 @@ from api import api
 from auth import configure_auth
 from catalog import catalog
 from config import Development, Production
-from database.guide import GuideUnavailable, guide_entries
+from database.guide import GuideUnavailable, cairo_directory, guide_entries
 from library import saved
 from profiles import planner_defaults, profiles
 
@@ -89,7 +89,7 @@ def create_app(config=Production):
 
     @app.get("/health")
     def health():
-        guide_entries()
+        cairo_directory()
         return {"status": "ok"}
 
     @app.errorhandler(GuideUnavailable)
