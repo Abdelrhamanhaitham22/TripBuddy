@@ -42,8 +42,30 @@ def saved_trips(path, owner):
         return [dict(id=key, date=date, **json.loads(plan)) for key, date, plan in rows]
 
 
+def owned_trip(path, owner, trip_id):
+    with connection(path, "ro") as db:
+        row = db.execute("SELECT itinerary, revision FROM saved_trips WHERE id=? AND user_id=?",
+                         (trip_id, owner)).fetchone()
+        return dict(json.loads(row[0]), revision=row[1]) if row else None
+
+
+def serialized(plan):
+    return json.dumps(plan, sort_keys=True, ensure_ascii=False)
+
+
+def update_trip(path, owner, trip_id, change):
+    revision, plan = change
+    with connection(path, "rw") as db:
+        updated = db.execute("""
+            UPDATE saved_trips SET itinerary=?, revision=revision+1, saved_at=CURRENT_TIMESTAMP
+            WHERE id=? AND user_id=? AND revision=?
+        """, (serialized(plan), trip_id, owner, revision))
+        if not updated.rowcount:
+            raise ValueError("This trip changed. Reopen it from Saved before editing.")
+
+
 def save_trip(path, owner, plan):
-    snapshot = json.dumps(plan, sort_keys=True, ensure_ascii=False)
+    snapshot = serialized(plan)
     with connection(path, "rw") as db:
         db.execute("BEGIN IMMEDIATE")
         count, existing = db.execute("""

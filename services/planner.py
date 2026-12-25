@@ -15,13 +15,17 @@ def distance_km(origin, destination):
     return 2 * EARTH_RADIUS_KM * asin(sqrt(min(1, chord)))
 
 
+def transfer_minutes(distance):
+    return TRANSFER_MINUTES + ceil(distance * 60 / SPEED_KMH)
+
+
 def next_stop(candidates, previous, minutes, funds):
     options = []
     for place in candidates:
         if place["entry_fee"] > funds:
             continue
         distance = distance_km(previous, place)
-        travel = TRANSFER_MINUTES + ceil(distance * 60 / SPEED_KMH)
+        travel = transfer_minutes(distance)
         if travel + place["duration_minutes"] <= minutes:
             options.append((distance, place | {"travel_minutes": travel}))
     # The guide order breaks distance ties.
@@ -78,13 +82,16 @@ def trip_plan(guide, preferences):
     funds = preferences["budget"] - preferences["extra_expenses"]
     candidates = starting_options(guide, preferences, funds)
     itinerary = itinerary_for(candidates, preferences, funds)
+    return summarize(itinerary, preferences) | {"starting_options": len(candidates)}
+
+
+def summarize(itinerary, preferences):
     visits = sum(stop["duration_minutes"] for stop in itinerary)
     travel = sum(stop["travel_minutes"] for stop in itinerary)
     return {
         "itinerary": itinerary,
         "days": preferences["days"],
         "daily_minutes": preferences["available_minutes"],
-        "starting_options": len(candidates),
         "expenses": expenses(preferences, itinerary),
         "visit_minutes": visits,
         "travel_minutes": travel,

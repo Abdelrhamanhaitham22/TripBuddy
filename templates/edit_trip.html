@@ -1,0 +1,42 @@
+{% extends "account.html" %}
+{% block account_body %}
+  <a href="{{ url_for('.collection') }}">Back to Saved</a>
+  <form method="post">
+    {{ token() }}
+    <input type="hidden" name="revision" value="{{ request.form.get('revision', trip.revision) }}">
+    <div class="fields">
+      {% for key, label, initial, minimum, maximum in [
+        ('days', 'Days', trip.days|default(1), 1, 7),
+        ('daily_minutes', 'Minutes per day', trip.daily_minutes|default(trip.total_minutes), 1, 1440),
+        ('budget', 'Budget (EGP)', trip.expenses.total + trip.expenses.remaining, 0, 999999999),
+        ('extras', 'Extras (EGP)', trip.expenses.extra_expenses, 0, 999999999)] %}
+        <label>{{ label }}
+          <input type="number" required min="{{ minimum }}" max="{{ maximum }}" name="{{ key }}"
+                 value="{{ request.form.get(key, initial) }}">
+        </label>
+      {% endfor %}
+    </div>
+    <p>Choose visits in order for each day. Swap places to reorder them or choose Skip to remove one. Saving updates fees and transfers from the current guide.</p>
+    {% for selected, day in rows %}
+      <div class="visit-slot">
+        <label>Stop {{ loop.index }}
+          <select name="stop">
+            <option value="">Skip</option>
+            {% if selected and selected not in guide|map(attribute='id')|map('string')|list %}
+              <option value="{{ selected }}" selected>Unavailable · replace or skip</option>
+            {% endif %}
+            {% for place in guide %}
+              <option value="{{ place.id }}"{% if selected == place.id|string %} selected{% endif %}>{{ place.name }} · {{ place.duration_minutes }} min · {{ place.entry_fee }} EGP</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Day
+          <select name="day">
+            {% for n in range(1, 8) %}<option{% if day == n|string %} selected{% endif %}>{{ n }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+    {% endfor %}
+    <button class="primary">Save changes</button>
+  </form>
+{% endblock %}
