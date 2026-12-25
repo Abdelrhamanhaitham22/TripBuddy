@@ -1,6 +1,6 @@
 # TripBuddy · ByteVoyagers
 
-[Open the slides](https://abdelrahman22.pythonanywhere.com/demo) · [Live planner](https://abdelrahman22.pythonanywhere.com/) · [Source](https://github.com/Abdelrhamanhaitham22/TripBuddy)
+[Open the slides](https://abdelrahman22.pythonanywhere.com/demo) · [Live planner](https://abdelrahman22.pythonanywhere.com/plan) · [Source](https://github.com/Abdelrhamanhaitham22/TripBuddy)
 
 ## 90-second pitch
 
@@ -38,7 +38,7 @@ Scan the code and try it. Where would you go with six hours in Cairo?
 
 ## Live demonstration
 
-1. Open the planner signed out so saved preferences do not override the example. Keep 1,500 EGP, six hours, History, Culture and the hidden-gem switch on. Enter **200** for extras and choose **Generate My Trip**.
+1. Choose **Plan a trip** on Home while signed out so saved preferences do not override the example. Keep 1,500 EGP, six hours, History, Culture and the hidden-gem switch on. Enter **200** for extras and choose **Generate My Trip**.
 2. Point to the three numbered pins, 1,190 EGP total and 57 minutes left. Open **Visiting tips** and **Show on map** for Cairo Citadel.
 3. Choose **Show all stops**, then **Try another route**. Verify four stops, 1,150 EGP total and 53 minutes left. Show the Nilometer pin.
 4. If time allows, choose **Edit trip**, clear extras and set the budget to **0**. With the same interests the Hanging Church has free admission. Transport still costs extra.
@@ -63,5 +63,5 @@ Scan the code and try it. Where would you go with six hours in Cairo?
 
 - Check the PythonAnywhere expiry date in the Web dashboard. Renew before 25 January 2027 and check that the new date covers the event.
 - Recheck fees and opening hours using the source links in `data/attractions.json`. Test the example on the venue network and scan the QR code from a second device.
-- Extract the offline kit before presenting. Open `static/demo/index.html` and use the arrow keys to move through eight slides. The screenshots illustrate the original planner. The live interface now includes multi-day controls. If the web app is unreachable, play `static/demo/walkthrough.mp4` and narrate the four screenshots. The final frame links to the live planner.
+- Extract the offline kit before presenting. Open `static/demo/index.html` and use the arrow keys to move through eight slides. The screenshots illustrate the original planner. The live interface now includes multi-day controls. If the web app is unreachable, play `static/demo/walkthrough.mp4` and narrate the four screenshots. The final frame links to Home.
 - For a local interactive backup, run the setup in the README before leaving for the venue. Without internet, the itinerary still works but the street tiles may be unavailable.

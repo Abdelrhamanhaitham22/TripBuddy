@@ -48,6 +48,9 @@ def routes(browser):
 def main():
     browser = build_opener(HTTPCookieProcessor(CookieJar()))
     check(fetch(browser, "health") == {"status": "ok"}, "health")
+    home = fetch(browser, "/")
+    check('href="/plan"' in home and 'href="/plan?example=cairo"' in home, "homepage links")
+    check('id="planner"' in fetch(browser, "plan"), "planner form")
     routes(browser)
     check("152 places" in fetch(browser, "guide"), "Cairo directory")
     check("Use my location" in fetch(browser, "nearby"), "nearby controls")
