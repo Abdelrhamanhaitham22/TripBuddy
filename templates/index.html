@@ -1,26 +1,21 @@
 {% extends "base.html" %}
-  {% block assets %}
+{% block assets %}
   <link rel="stylesheet" href="{{ asset_url('vendor/leaflet/leaflet.css') }}">
   <script src="{{ asset_url('vendor/leaflet/leaflet.js') }}" defer></script>
   <script src="{{ asset_url('js/map.js') }}" defer></script>
   <script src="{{ asset_url('js/planner.js') }}" defer></script>
-  {% endblock %}
+{% endblock %}
 {% block content %}
-<header>
-  <div class="intro">
-    <h1>Explore Cairo,<br><em>your way.</em></h1>
-    <p>A personal day trip built around your time, budget and interests.</p>
-  </div>
-  <div class="location">{{ icon('map-pin') }} Cairo, Egypt</div>
-</header>
 <main id="content" tabindex="-1">
-  <form id="planner" action="{{ url_for('api.plan') }}" method="post">
-    <div class="planner-title">
-      <div>
-        <div class="kicker">{{ icon('route') }} Trip planner</div>
-        <h2 tabindex="-1">Plan your day</h2>
-      </div>
+  <header class="hero">
+    <div class="intro">
+      <div class="location">{{ icon('map-pin') }} Cairo, Egypt</div>
+      <h1>Explore Cairo, <em>your way.</em></h1>
+      <p>Build a day trip around your time, budget and interests.</p>
     </div>
+  </header>
+  <form id="planner" action="{{ url_for('api.plan') }}" method="post">
+    <h2 tabindex="-1">{{ icon('route') }} Plan your day</h2>
     <div class="fields">
       <label>Total budget
         <span class="field">{{ icon('wallet') }}
@@ -32,12 +27,12 @@
           <input type="number" name="available_hours" min="0.01" max="24" step="any" required value="6"> hours
         </span>
       </label>
+      <label>Extra expenses <small>(optional)</small>
+        <span class="field">{{ icon('coins') }}
+          <input type="number" name="extra_expenses" min="0" placeholder="Food, transport, etc."> EGP
+        </span>
+      </label>
     </div>
-    <label>Extra expenses <small>(optional)</small>
-      <span class="field">{{ icon('coins') }}
-        <input type="number" name="extra_expenses" min="0" placeholder="Food, transport, etc."> EGP
-      </span>
-    </label>
     <fieldset>
       <legend>What interests you? <small>Select one or more</small></legend>
       <div class="choices">
@@ -59,37 +54,39 @@
     <noscript>Enable JavaScript to generate your itinerary.</noscript>
   </form>
   <section id="results" hidden>
-    <div class="trip-actions">
-      <button id="edit">{{ icon('arrow-left') }} Edit trip</button>
-      <button id="another">Try another route</button>
+    <div class="trip-overview">
+      <div class="trip-actions">
+        <button id="edit">{{ icon('arrow-left') }} Edit trip</button>
+        <button id="another">Try another route</button>
+      </div>
+      {% if current_user.is_authenticated %}
+        <div class="save-actions" data-token="{{ csrf_token() }}" data-favorites="{{ favorite_ids|tojson }}">
+          <button id="save-trip" data-url="{{ url_for('saved.save') }}">Save trip</button>
+          <a href="{{ url_for('saved.collection') }}">Saved trips &amp; places</a>
+        </div>
+        <p id="save-error" role="alert" hidden></p>
+      {% endif %}
+      <p id="route-error" role="alert" hidden></p>
+      <h2 tabindex="-1">Your Cairo itinerary</h2>
+      <p id="summary" role="status"></p>
+      <div class="usage">
+        <div>
+          <label for="time-used">Time</label><b id="time-left"></b>
+          <progress id="time-used"></progress>
+          <small id="timing"></small>
+        </div>
+        <div>
+          <label for="budget-used">Budget</label><b id="left"></b>
+          <progress id="budget-used"></progress>
+          <small id="spending"></small>
+        </div>
+      </div>
+      <dl>
+        <div><dt>Entry fees</dt><dd id="fees"></dd></div>
+        <div><dt>Extras</dt><dd id="extras"></dd></div>
+        <div><dt>Total estimate</dt><dd id="total"></dd></div>
+      </dl>
     </div>
-    {% if current_user.is_authenticated %}
-      <div class="save-actions" data-token="{{ csrf_token() }}" data-favorites="{{ favorite_ids|tojson }}">
-        <button id="save-trip" data-url="{{ url_for('saved.save') }}">Save trip</button>
-        <a href="{{ url_for('saved.collection') }}">Saved trips &amp; places</a>
-      </div>
-      <p id="save-error" role="alert" hidden></p>
-    {% endif %}
-    <p id="route-error" role="alert" hidden></p>
-    <h2 tabindex="-1">Your Cairo itinerary</h2>
-    <p id="summary" role="status"></p>
-    <div class="usage">
-      <div>
-        <label for="time-used">Time</label><b id="time-left"></b>
-        <progress id="time-used"></progress>
-        <small id="timing"></small>
-      </div>
-      <div>
-        <label for="budget-used">Budget</label><b id="left"></b>
-        <progress id="budget-used"></progress>
-        <small id="spending"></small>
-      </div>
-    </div>
-    <dl>
-      <div><dt>Entry fees</dt><dd id="fees"></dd></div>
-      <div><dt>Extras</dt><dd id="extras"></dd></div>
-      <div><dt>Total estimate</dt><dd id="total"></dd></div>
-    </dl>
     <aside id="map-panel" aria-label="Trip map" hidden>
       <div class="map-bar">
         <b>{{ icon('route') }} Trip map</b>
@@ -98,9 +95,11 @@
       <div id="map" role="region" aria-label="Cairo attraction locations"></div>
       <p id="map-caption" class="note"></p>
     </aside>
-    <p id="map-status" role="status" hidden></p>
-    <ol></ol>
-    <p class="note">Estimates include transfers between stops. Check opening hours and admission prices before visiting.</p>
+    <div class="stops">
+      <p id="map-status" role="status" hidden></p>
+      <ol></ol>
+      <p class="note">Estimates include transfers between stops. Check opening hours and admission prices before visiting.</p>
+    </div>
   </section>
   <template id="stop">
     <li>
