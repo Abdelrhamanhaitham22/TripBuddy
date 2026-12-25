@@ -87,10 +87,6 @@ function drawTrip(stops) {
 }
 
 function showTripMap(stops) {
-  if (!window.L) {
-    mapWarning("The map is unavailable. Your itinerary is ready below.");
-    return;
-  }
   mapPanel.hidden = false;
   document.querySelector("#map-caption").textContent = stops.length === 1
     ? "Select the pin for visit details."

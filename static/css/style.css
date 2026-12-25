@@ -159,9 +159,16 @@ button { font: 650 16px Inter, sans-serif; background: transparent; border: none
 .primary svg:last-child { margin-left: 6px; }
 [inert] button { opacity: .72; }
 [role=alert] { margin: 0; color: #a32b0e; }
-#edit { margin-bottom: 24px; }
+.trip-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+#another { background: var(--mint); border-radius: 10px; padding: 11px 12px; font-size: 14px; }
+.trip-actions button:hover { text-decoration: underline; }
+#route-error { margin-bottom: 12px; }
 #summary { color: var(--muted); }
-dl { grid-template-columns: repeat(4, auto); gap: 12px; background: var(--mint); padding: 18px; border-radius: 14px; font-size: 13px; }
+.usage { display: grid; gap: 14px; font-size: 14px; }
+.usage small { display: block; clear: both; }
+.usage b { float: right; color: var(--teal); overflow-wrap: anywhere; }
+progress { display: block; width: 100%; height: 10px; margin: 5px 0; accent-color: var(--teal); }
+dl { grid-template-columns: repeat(3, 1fr); gap: 10px; background: var(--mint); padding: 14px; border-radius: 14px; font-size: 13px; }
 dd { margin: 4px 0 0; font-weight: 720; color: #075e59; overflow-wrap: anywhere; }
 ol { list-style: none; padding-left: 38px; counter-reset: stops; }
 li { position: relative; counter-increment: stops; }
@@ -206,7 +213,6 @@ details p { margin-top: 8px; }
   body { grid-template-columns: 42% 58%; }
   main { padding-inline: 3vw; }
   header { padding-inline: 3vw; }
-  dl { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 760px) {
   body { display: block; }

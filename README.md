@@ -4,6 +4,14 @@ ByteVoyagers' Cairo day planner. At [TripBuddy](https://abdelrahman22.pythonanyw
 
 Phase 4 includes an AI-generated illustrative Cairo skyline. Inter and Lucide icons are served locally with their licenses in `static/vendor`.
 
+## Phase 6 · Compare routes
+
+Try another route cycles through eligible starting attractions with your original settings. Gems come first when prioritized. Later routes can start at regular attractions and may revisit places in a different order. The button appears only when multiple starts fit. Edit trip resets the route selection on the next submission.
+
+The time bar includes visits and transfers. The budget bar includes admission plus reserved extras. A zero budget shows free visits without a percentage. If a request fails, the current route stays visible.
+
+For the API, send an optional nonnegative integer `variation` (default 0). The response gives the number of eligible starts in `starting_options`. The index wraps around when it reaches that count.
+
 ## Trip map
 
 Phase 5 uses locally bundled Leaflet 1.9.4. OpenStreetMap tiles load directly in the visitor's browser after a trip is generated. Keep the attribution visible and follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The itinerary remains available if tiles fail.

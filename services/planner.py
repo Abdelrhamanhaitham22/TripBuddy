@@ -20,40 +20,53 @@ def next_stop(candidates, previous, minutes, funds):
     for place in candidates:
         if place["entry_fee"] > funds:
             continue
-        distance = distance_km(previous, place) if previous else 0
-        travel = TRANSFER_MINUTES + ceil(distance * 60 / SPEED_KMH) if previous else 0
+        distance = distance_km(previous, place)
+        travel = TRANSFER_MINUTES + ceil(distance * 60 / SPEED_KMH)
         if travel + place["duration_minutes"] <= minutes:
             options.append((distance, place | {"travel_minutes": travel}))
-    # The guide order breaks distance ties and determines the first stop.
+    # The guide order breaks distance ties.
     if not options:
         return None
     return min(options, key=lambda option: option[0])[1]
 
 
-def itinerary_for(guide, preferences):
-    candidates = [place for place in guide if place["category"] in preferences["interests"]]
+def starting_options(guide, preferences, funds):
+    candidates = [
+        place for place in guide
+        if place["category"] in preferences["interests"]
+        and place["entry_fee"] <= funds
+        and place["duration_minutes"] <= preferences["available_minutes"]
+    ]
     if preferences["include_hidden_gems"]:
         candidates.sort(key=lambda place: not place["is_hidden_gem"])
+    return candidates
 
+
+def itinerary_for(candidates, preferences, funds):
+    if not candidates:
+        return []
+    first = candidates[preferences["variation"] % len(candidates)]
     minutes = preferences["available_minutes"]
-    funds = preferences["budget"] - preferences["extra_expenses"]
     itinerary = []
-    previous = None
-    while stop := next_stop(candidates, previous, minutes, funds):
+    stop = first | {"travel_minutes": 0}
+    while stop:
         itinerary.append(stop)
         candidates = [place for place in candidates if place["id"] != stop["id"]]
         funds -= stop["entry_fee"]
         minutes -= stop["duration_minutes"] + stop["travel_minutes"]
-        previous = stop
+        stop = next_stop(candidates, stop, minutes, funds)
     return itinerary
 
 
 def trip_plan(guide, preferences):
-    itinerary = itinerary_for(guide, preferences)
+    funds = preferences["budget"] - preferences["extra_expenses"]
+    candidates = starting_options(guide, preferences, funds)
+    itinerary = itinerary_for(candidates, preferences, funds)
     visits = sum(stop["duration_minutes"] for stop in itinerary)
     travel = sum(stop["travel_minutes"] for stop in itinerary)
     return {
         "itinerary": itinerary,
+        "starting_options": len(candidates),
         "expenses": expenses(preferences, itinerary),
         "visit_minutes": visits,
         "travel_minutes": travel,

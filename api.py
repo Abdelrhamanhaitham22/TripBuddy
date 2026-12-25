@@ -53,7 +53,11 @@ def preferences(payload, guide):
     gems = payload.get("include_hidden_gems", False)
     if not isinstance(gems, bool):
         raise ValueError("include_hidden_gems must be true or false.")
+    variation = payload.get("variation", 0)
+    if type(variation) is not int or variation < 0:
+        raise ValueError("Choose a nonnegative whole number for variation.")
     return {
+        "variation": variation,
         "budget": budget, "extra_expenses": extras,
         # Keep exact minute boundaries such as 2.05 hours despite binary rounding.
         "available_minutes": int(round(hours * 60, 10)),
