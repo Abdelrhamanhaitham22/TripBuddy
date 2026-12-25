@@ -55,6 +55,17 @@ python -m venv .venv
 
 Open http://127.0.0.1:5000/ and check http://127.0.0.1:5000/health for a 200 response with `{"status":"ok"}`. Stop with Ctrl+C before switching servers. For a local production check use `.\.venv\Scripts\python.exe -m waitress --listen=127.0.0.1:5000 app:app`.
 
+## Phase 7 regression checks
+
+Run the pytest command above. Tests use temporary SQLite files for guide failures. The live app opens the guide read-only. A missing, empty, corrupt or incompatible guide returns HTTP 503 from the health and guide-backed API endpoints. Check the hosting error log and database path before reseeding. A working homepage alone does not confirm the guide is ready.
+
+Repeat these browser checks after changes.
+
+1. At 1024 × 720, verify the Trip planner label clears the heading. At 360 px wide, check that the totals and map fit.
+2. Clear all interests and submit with Enter. The alert should receive focus. Choose Nature only, keep the 1,500 EGP budget and enter 1,501 EGP in extras. Expect a budget warning.
+3. Set time to 1.5 hours and extras to 1,301 EGP. Expect no matches. Reduce extras to 1,300 EGP. Al-Azhar Park should fill both limits exactly with one pin and no route switcher.
+4. Reload with the defaults, add 200 EGP in extras and generate. Expect three pins, 310 EGP and 57 minutes left. Switch routes. Expect four pins, 350 EGP and 53 minutes left. Open the first stop on the map and confirm the popup matches its card.
+
 ## PythonAnywhere preview
 
 [Public homepage](https://abdelrahman22.pythonanywhere.com/) · [Health check](https://abdelrahman22.pythonanywhere.com/health)

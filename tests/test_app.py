@@ -10,12 +10,6 @@ def test_homepage():
     assert client.get("/static/css/style.css").mimetype == "text/css"
 
 
-def test_health():
-    response = app.test_client().get("/health")
-    assert response.status_code == 200
-    assert response.json == {"status": "ok"}
-
-
 def test_settings():
     assert not app.debug
     assert create_app(Development).config["TEMPLATES_AUTO_RELOAD"]

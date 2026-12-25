@@ -1,6 +1,6 @@
 from flask import Flask, render_template
 
-from api import api
+from api import GuideUnavailable, api, guide_entries
 from config import Development, Production
 
 
@@ -15,7 +15,13 @@ def create_app(config=Production):
 
     @app.get("/health")
     def health():
+        guide_entries()
         return {"status": "ok"}
+
+    @app.errorhandler(GuideUnavailable)
+    def unavailable_guide(error):
+        app.logger.error("Guide unavailable: %s", error, exc_info=True)
+        return {"error": "The Cairo guide is temporarily unavailable. Please try again shortly."}, 503
 
     return app
 
