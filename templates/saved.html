@@ -7,10 +7,14 @@
       <summary>{{ trip.itinerary[0].name }} · {{ trip.expenses.total }} EGP</summary>
       <p>{{ trip.date }} UTC · {{ trip.total_minutes }} min</p>
       {% for stop in trip.itinerary %}
+        {% if loop.changed(stop.day|default(1)) %}<h3>Day {{ stop.day|default(1) }}</h3>{% endif %}
         {% if stop.travel_minutes %}<p class="note">{{ stop.travel_minutes }} min transfer</p>{% endif %}
         <p><b>{{ loop.index }}. {{ stop.name }}</b><br>
           {{ stop.duration_minutes }} min · {{ stop.entry_fee }} EGP</p>
         <p class="note">{{ stop.opening_hours }} · {{ stop.visit_notes }}</p>
+      {% endfor %}
+      {% for day in range((trip.itinerary[-1].day|default(1)) + 1, (trip.days|default(1)) + 1) %}
+        <p>Day {{ day }} - Free day</p>
       {% endfor %}
       <p>Entry {{ trip.expenses.entry_fees }} · Extras {{ trip.expenses.extra_expenses }} · Remaining {{ trip.expenses.remaining }} EGP</p>
       <form method="post" action="{{ url_for('.forget_trip', trip_id=trip.id) }}">

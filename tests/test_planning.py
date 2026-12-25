@@ -25,6 +25,27 @@ def test_health_confirms_guide_is_ready(client):
     assert response.cache_control.no_store
 
 
+@pytest.mark.parametrize("days", [0, 8, True, 1.5, "2"])
+def test_invalid_day_counts_are_rejected(client, days):
+    request = dict(days=days, budget=1000, available_hours=6, interests=["history"])
+    assert client.post("/api/plan", json=request).status_code == 400
+
+
+def test_multiple_days_reset_transfers_and_share_a_single_budget(client):
+    request = dict(days=3, budget=3000, extra_expenses=300, available_hours=4,
+                   interests=["history", "culture", "architecture"])
+    plan = client.post("/api/plan", json=request).json
+    stops = plan["itinerary"]
+    assert len({stop["id"] for stop in stops}) == len(stops) > 3
+    for day in range(1, 4):
+        visits = [stop for stop in stops if stop["day"] == day]
+        assert visits[0]["travel_minutes"] == 0
+        assert all(stop["travel_minutes"] > 0 for stop in visits[1:])
+        assert sum(stop["duration_minutes"] + stop["travel_minutes"] for stop in visits) <= 240
+    assert plan["total_minutes"] + plan["remaining_minutes"] == 720
+    assert plan["expenses"]["total"] == 300 + sum(stop["entry_fee"] for stop in stops) <= 3000
+
+
 def test_plan_request_limit_accepts_exact_size_and_rejects_one_more_byte(client):
     payload = b'{"budget":200,"available_hours":2,"interests":["nature"]}'
     client.application.config["PLAN_REQUEST_BYTES"] = len(payload)

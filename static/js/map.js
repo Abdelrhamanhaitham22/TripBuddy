@@ -35,7 +35,7 @@ function stopPopup(stop, number) {
   const title = document.createElement("b");
   title.textContent = number + ". " + stop.name;
   const description = document.createElement("div");
-  description.textContent = visitSummary(stop);
+  description.textContent = "Day " + stop.day + " - " + visitSummary(stop);
   popup.append(title, description);
   if (stop.is_hidden_gem) popup.append("Hidden gem");
   return popup;
@@ -70,8 +70,10 @@ function linkStopCard(marker, stop, index) {
 
 function drawTrip(stops) {
   const points = stops.map(stop => [stop.latitude, stop.longitude]);
-  if (points.length > 1) {
-    L.polyline(points, {
+  for (const day of new Set(stops.map(stop => stop.day))) {
+    const route = points.filter((point, index) => stops[index].day === day);
+    if (route.length < 2) continue;
+    L.polyline(route, {
       color: "#075e59", weight: 4, dashArray: "7 8", interactive: false,
     }).addTo(tripMap);
   }

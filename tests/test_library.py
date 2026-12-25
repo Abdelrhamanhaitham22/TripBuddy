@@ -60,6 +60,15 @@ def test_unverified_saves_do_not_enter_collection(traveler):
     assert "Day trips (0)" in traveler.get("/saved").text
 
 
+def test_week_with_few_matches_keeps_free_days_when_saved(traveler):
+    trip = dict(days=7, budget=1000, available_hours=6, interests=["nature"])
+    stops = traveler.post("/api/plan", json=trip).json["itinerary"]
+    trip["stop_ids"] = [stop["id"] for stop in stops]
+    assert traveler.post("/api/trips", json=trip, headers=headers(traveler)).status_code == 204
+    page = traveler.get("/saved").text
+    assert stops[0]["name"] in page and "Day 7 - Free day" in page
+
+
 def test_full_collection_accepts_retries_but_rejects_new_routes(traveler):
     token = headers(traveler)
     trip = route(traveler)

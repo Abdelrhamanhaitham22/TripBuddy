@@ -61,6 +61,7 @@ function tripControl(plan, trip) {
 function tripRequest() {
   const fields = new FormData(form);
   return {
+    days: Number(fields.get("days")),
     budget: Number(fields.get("budget")),
     available_hours: Number(fields.get("available_hours")),
     extra_expenses: Number(fields.get("extra_expenses")),
@@ -85,8 +86,11 @@ function visitSummary(stop) {
   return duration(stop.duration_minutes) + " · " + admission;
 }
 
-function stopCard(stop) {
+function stopCard(stop, index, stops) {
   const card = document.querySelector("#stop").content.cloneNode(true);
+  const label = card.querySelector(".day-label");
+  label.hidden = index > 0 && stops[index - 1].day === stop.day;
+  label.textContent = "Day " + stop.day;
   const transfer = card.querySelector(".transfer");
   transfer.hidden = !stop.travel_minutes;
   transfer.textContent = duration(stop.travel_minutes) + " transfer";
@@ -137,7 +141,23 @@ function displayRouteOptions(plan, trip) {
     route + stops + " · " + duration(plan.total_minutes);
 }
 
+function displayDays(plan) {
+  const summary = results.querySelector("#daily-summary");
+  summary.replaceChildren();
+  if (plan.days === 1) return;
+  for (let day = 1; day <= plan.days; day++) {
+    const visits = plan.itinerary.filter(stop => stop.day === day);
+    const minutes = visits.reduce((sum, stop) => sum + stop.duration_minutes + stop.travel_minutes, 0);
+    const fees = visits.reduce((sum, stop) => sum + stop.entry_fee, 0);
+    const row = document.createElement("p");
+    row.textContent = "Day " + day + " - " + (visits.length
+      ? duration(minutes) + " / " + money(fees) + " admission" : "Free day (no more matching stops fit)");
+    summary.append(row);
+  }
+}
+
 function displayPlan(plan, trip) {
+  displayDays(plan);
   window.clearTripMap?.();
   displayRouteOptions(plan, trip);
   displayUsage(plan);
