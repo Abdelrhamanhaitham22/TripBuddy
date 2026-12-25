@@ -223,7 +223,7 @@ details p { margin-top: 8px; }
 @media (min-width: 821px) {
   #planner { grid-template-columns: 1.2fr 1fr; }
   #planner > :not(.primary, .gems) { grid-column: 1 / -1; }
-  #planner .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #planner .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .choices { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   #planner [role=alert] { grid-row: 4; }
   #results:has(#map-panel:not([hidden])) {
@@ -235,7 +235,7 @@ details p { margin-top: 8px; }
   .stops { grid-column: 1; }
 }
 @media (max-width: 820px) {
-  #planner .fields label:last-child { grid-column: 1 / -1; }
+
   #planner, #results { width: min(94%, 620px); }
   #planner, .trip-overview, .account section { padding: 20px 16px; border-radius: 18px; }
   #planner { margin-top: -32px; gap: 18px; }
@@ -374,6 +374,8 @@ nav a { color: #38505b; text-decoration: none; font-size: 14px; font-weight: 620
 .destinations a[aria-current], .destinations a:hover { color: var(--teal); border-bottom-color: var(--teal); }
 .session a { justify-content: center; min-width: 94px; padding: 10px 18px; border-radius: 30px; color: white; background: var(--teal); }
 .session a:hover, .session a[aria-current] { background: #064d48; }
+.day-label { grid-column: 1 / -1; color: var(--teal); }
+#daily-summary p { margin: 4px 0; font-size: 14px; }
 .guide { width: min(92%, 1180px); margin: 40px auto; }
 .guide-heading { margin-bottom: 18px; }
 .place-search {

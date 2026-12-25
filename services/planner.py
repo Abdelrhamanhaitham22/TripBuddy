@@ -42,19 +42,35 @@ def starting_options(guide, preferences, funds):
     return candidates
 
 
-def itinerary_for(candidates, preferences, funds):
+def daily_starts(candidates, preferences, funds):
     if not candidates:
         return []
     first = candidates[preferences["variation"] % len(candidates)]
-    minutes = preferences["available_minutes"]
+    starts = [first]
+    funds -= first["entry_fee"]
+    for place in candidates:
+        if len(starts) == preferences["days"]:
+            break
+        if place != first and place["entry_fee"] <= funds:
+            starts.append(place)
+            funds -= place["entry_fee"]
+    return starts
+
+
+def itinerary_for(candidates, preferences, funds):
+    # Reserve a starting visit per day before filling gaps with nearby stops.
+    starts = daily_starts(candidates, preferences, funds)
+    remaining = [place for place in candidates if place not in starts]
+    funds -= sum(place["entry_fee"] for place in starts)
     itinerary = []
-    stop = first | {"travel_minutes": 0}
-    while stop:
-        itinerary.append(stop)
-        candidates = [place for place in candidates if place["id"] != stop["id"]]
-        funds -= stop["entry_fee"]
-        minutes -= stop["duration_minutes"] + stop["travel_minutes"]
-        stop = next_stop(candidates, stop, minutes, funds)
+    for day, first in enumerate(starts, 1):
+        minutes = preferences["available_minutes"] - first["duration_minutes"]
+        itinerary.append(first | {"day": day, "travel_minutes": 0})
+        while stop := next_stop(remaining, itinerary[-1], minutes, funds):
+            itinerary.append(stop | {"day": day})
+            remaining = [place for place in remaining if place["id"] != stop["id"]]
+            funds -= stop["entry_fee"]
+            minutes -= stop["duration_minutes"] + stop["travel_minutes"]
     return itinerary
 
 
@@ -66,11 +82,13 @@ def trip_plan(guide, preferences):
     travel = sum(stop["travel_minutes"] for stop in itinerary)
     return {
         "itinerary": itinerary,
+        "days": preferences["days"],
+        "daily_minutes": preferences["available_minutes"],
         "starting_options": len(candidates),
         "expenses": expenses(preferences, itinerary),
         "visit_minutes": visits,
         "travel_minutes": travel,
         "total_minutes": visits + travel,
-        "remaining_minutes": preferences["available_minutes"] - visits - travel,
+        "remaining_minutes": preferences["days"] * preferences["available_minutes"] - visits - travel,
         "message": "" if itinerary else "Try more time, a larger budget or different interests.",
     }

@@ -75,9 +75,16 @@ def verified_snapshot(payload):
     stops = plan["itinerary"]
     if not stops or payload.get("stop_ids") != [stop["id"] for stop in stops]:
         raise ValueError("The route has changed. Generate a new trip before saving.")
-    keys = ("id", "name", "entry_fee", "duration_minutes", "travel_minutes", "opening_hours", "visit_notes")
+    return trip_snapshot(plan)
+
+
+def trip_snapshot(plan):
+    stops = plan["itinerary"]
+    keys = ("day", "id", "name", "entry_fee", "duration_minutes", "travel_minutes", "opening_hours", "visit_notes")
     return {
         "itinerary": [{key: stop[key] for key in keys} for stop in stops],
+        "days": plan["days"],
+        "daily_minutes": plan["daily_minutes"],
         "expenses": plan["expenses"],
         "total_minutes": plan["total_minutes"],
     }

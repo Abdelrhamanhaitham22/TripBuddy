@@ -42,11 +42,15 @@ def route_options(payload):
 def preferences(payload, guide):
     if not isinstance(payload, dict):
         raise ValueError("Send a JSON object with budget, available_hours and interests.")
+    days = payload.get("days", 1)
+    if type(days) is not int or not 1 <= days <= 7:
+        raise ValueError("Choose 1 to 7 whole days.")
     budget = amount(payload.get("budget"), "budget")
     extras = amount(payload.get("extra_expenses", 0), "extra_expenses")
     if extras > budget:
         raise ValueError("Extra expenses cannot exceed the budget.")
     return {
+        "days": days,
         "budget": budget,
         "extra_expenses": extras,
         "available_minutes": available_minutes(payload),

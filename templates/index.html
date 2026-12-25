@@ -11,23 +11,26 @@
     <div class="intro">
       <div class="location">{{ icon('map-pin') }} Cairo, Egypt</div>
       <h1>Explore Cairo, <em>your way.</em></h1>
-      <p>Build a day trip around your time, budget and interests.</p>
+      <p>Build a trip around your time, budget and interests.</p>
     </div>
   </header>
   <form id="planner" action="{{ url_for('api.plan') }}" method="post">
-    <h2 tabindex="-1">{{ icon('route') }} Plan your day</h2>
+    <h2 tabindex="-1">{{ icon('route') }} Plan your trip</h2>
     <div class="fields">
       <label>Total budget
         <span class="field">{{ icon('wallet') }}
           <input type="number" name="budget" min="0" required value="{{ budget }}"> EGP
         </span>
       </label>
-      <label>Available time
+      <label>Days
+        <span class="field"><input type="number" name="days" min="1" max="7" required value="1"> 1-7</span>
+      </label>
+      <label>Time per day
         <span class="field">{{ icon('clock-3') }}
           <input type="number" name="available_hours" min="0.01" max="24" step="any" required value="6"> hours
         </span>
       </label>
-      <label>Extra expenses <small>(optional)</small>
+      <label>Trip extras <small>(optional)</small>
         <span class="field">{{ icon('coins') }}
           <input type="number" name="extra_expenses" min="0" placeholder="Food, transport, etc."> EGP
         </span>
@@ -97,6 +100,7 @@
     </aside>
     <div class="stops">
       <p id="map-status" role="status" hidden></p>
+      <div id="daily-summary"></div>
       <ol></ol>
       <p class="note">Estimates include transfers between stops. Check opening hours and admission prices before visiting.</p>
     </div>
@@ -105,6 +109,7 @@
     <li>
       <p class="transfer"></p>
       <article>
+        <b class="day-label" hidden></b>
         <img alt="" width="76" height="76">
         <div>
           <strong>{{ icon('gem') }} Hidden gem</strong>
