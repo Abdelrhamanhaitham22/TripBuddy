@@ -24,10 +24,10 @@ def planner_defaults():
     if not current_user.is_authenticated:
         return dict(DEFAULTS, categories=CATEGORIES)
     saved = travelers.profile(database(), current_user.user_id) or DEFAULTS
-    places = library.favorites(database(), current_user.user_id)
+    favorites = library.favorite_ids(database(), current_user.user_id)
     return {
         "categories": CATEGORIES,
-        "favorite_ids": [place["id"] for place in places],
+        "favorite_ids": sorted(key for key in favorites if isinstance(key, int)),
         "budget": saved["budget"],
         "interests": saved["interests"],
     }

@@ -1,22 +1,25 @@
 import json
-import sqlite3
 
 from database import connection
 
 TRIP_LIMIT = 50
 
 
-def favorites(path, owner):
+def favorite_ids(path, owner):
     with connection(path, "ro") as db:
-        db.row_factory = sqlite3.Row
-        return db.execute("""
-            SELECT id, name, image_url, category, entry_fee FROM active_attractions
-            JOIN favorites ON attraction_id=id WHERE user_id=? ORDER BY name
-        """, (owner,)).fetchall()
+        rows = db.execute("""
+            SELECT attraction_id FROM favorites JOIN active_attractions ON attraction_id=id WHERE user_id=?
+            UNION ALL
+            SELECT listing_id FROM directory_favorites WHERE user_id=?
+        """, (owner, owner))
+        return {row[0] for row in rows}
 
 
 def add_favorite(path, owner, place):
     with connection(path, "rw") as db:
+        if isinstance(place, str):
+            db.execute("INSERT OR IGNORE INTO directory_favorites VALUES (?, ?)", (owner, place))
+            return
         db.execute("BEGIN IMMEDIATE")
         if not db.execute("SELECT 1 FROM active_attractions WHERE id=?", (place,)).fetchone():
             raise ValueError("Place unavailable.")
@@ -25,6 +28,9 @@ def add_favorite(path, owner, place):
 
 def remove_favorite(path, owner, place):
     with connection(path, "rw") as db:
+        if isinstance(place, str):
+            db.execute("DELETE FROM directory_favorites WHERE user_id=? AND listing_id=?", (owner, place))
+            return
         db.execute("DELETE FROM favorites WHERE user_id=? AND attraction_id=?", (owner, place))
 
 

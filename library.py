@@ -1,10 +1,11 @@
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, abort, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from api import preferences
 from auth import database
 from database import library
 from database.guide import guide_entries
+from services import explore
 from services.planner import trip_plan
 
 saved = Blueprint("saved", __name__)
@@ -15,10 +16,13 @@ TRIP = "<int(max=9223372036854775807):trip_id>"
 @saved.get("/saved")
 @login_required
 def collection():
+    ids = library.favorite_ids(database(), current_user.user_id)
+    data = explore.directory()
+    places = [p for p in data["attractions"] + data["listings"] if p["id"] in ids]
     return render_template(
         "saved.html", title="Saved trips & places",
         trips=library.saved_trips(database(), current_user.user_id),
-        places=library.favorites(database(), current_user.user_id),
+        places=sorted(places, key=lambda p: p["name"].casefold()),
     )
 
 
@@ -35,10 +39,26 @@ def favorite(place):
     return "", 204
 
 
-@saved.post(f"/saved/places/{PLACE}/remove")
+@saved.post("/places/<path:key>")
+@login_required
+def update_place(key):
+    filters = explore.filter_options(request.args)
+    place = explore.find_place(explore.directory(), key)
+    action = request.form.get("action")
+    if action == "add":
+        library.add_favorite(database(), current_user.user_id, place["id"])
+    elif action == "remove":
+        library.remove_favorite(database(), current_user.user_id, place["id"])
+    else:
+        abort(400)
+    return redirect(url_for("place", key=key, **filters), 303)
+
+
+@saved.post("/saved/places/<path:place>/remove")
 @login_required
 def forget_place(place):
-    library.remove_favorite(database(), current_user.user_id, place)
+    item = explore.find_place(explore.directory(), place)
+    library.remove_favorite(database(), current_user.user_id, item["id"])
     return redirect(url_for(".collection"), 303)
 
 

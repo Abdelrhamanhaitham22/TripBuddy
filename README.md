@@ -47,6 +47,16 @@ The first feasible stop follows guide order. The optional hidden gem preference 
 
 ## Cairo guide
 
+### Phase 15 search and favorites
+
+Search by name, area or keyword. Combine category, approximate area, hidden gems and maximum admission. A zero limit shows free visits. Any price limit excludes places without admission estimates. Open a planner stop by name or choose **View details** on a listing. **Back to results** keeps your filters. Map links open OpenStreetMap.
+
+Sign in from a place page, then choose **Add favorite**. Both kinds of places appear under **Saved**. Removing a planner favorite also updates the day planner on its next load. Favorites are private to the account.
+
+Back up the database and application, then apply `python -m database.migrate` before reloading. Schema version 6 adds per-user OpenStreetMap object references alongside existing planner favorites. No new packages or paid services are required.
+
+### Phase 14 directory
+
 Phase 14 expands [/guide](https://abdelrahman22.pythonanywhere.com/guide) to 152 places and 15 editorial hidden gems. Use the category links for sights, restaurants, cafés, hotels, shopping centers, hospitals and pharmacies. Select a listing name to see it on OpenStreetMap. Verify opening hours and services directly.
 
 [/api/places](https://abdelrahman22.pythonanywhere.com/api/places) returns the active planner attractions and 137 additional directory listings. The listings use OpenStreetMap object paths as IDs and have no assumed price or visit duration. Only the original 15 have planning estimates and appear in the planner endpoints. See [sources and refresh instructions](data/README.md). Deploy the data directory alongside the application. No new packages, migrations or API keys are required.

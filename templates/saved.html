@@ -24,16 +24,16 @@
   <h3>Favorite places ({{ places|length }})</h3>
   {% for place in places %}
     <div class="saved-place">
-      <img src="{{ place.image_url }}" width="64" height="64" alt="">
+      {% if place.image_url %}<img src="{{ place.image_url }}" width="64" height="64" alt="">{% else %}{{ icon('map-pin') }}{% endif %}
       <div>
-        <b>{{ place.name }}</b>
-        <p class="note">{{ place.category|capitalize }} · {{ place.entry_fee }} EGP</p>
+        <a href="{{ url_for('place', key=place.id) }}">{{ place.name }}</a>
+        <p class="note">{{ place.category|capitalize }} · {{ place.area }}{% if place.entry_fee is defined %} · {{ place.entry_fee }} EGP{% endif %}</p>
         <form method="post" action="{{ url_for('.forget_place', place=place.id) }}">
           {{ token() }}<button>Remove favorite</button>
         </form>
       </div>
     </div>
   {% else %}
-    <p>Choose “Add favorite” on an itinerary stop to save it here.</p>
+    <p>Choose “Add favorite” on an itinerary stop or in the <a href="{{ url_for('guide') }}">Cairo guide</a>.</p>
   {% endfor %}
 {% endblock %}

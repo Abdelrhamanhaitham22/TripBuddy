@@ -76,7 +76,49 @@ def test_account_deletion_erases_both_collections(traveler):
     token = headers(traveler)
     assert traveler.post("/api/trips", json=route(traveler), headers=token).status_code == 204
     assert traveler.post("/api/favorites/1", headers=token).status_code == 204
+    assert post(traveler, "/places/node/1241056159", action="add").status_code == 303
     post(traveler, "/settings", current_password=PASSWORD, action="delete", confirm_delete=LOGIN["username"])
     with connection(traveler.application.config["DATABASE"], "ro") as db:
         assert db.execute("SELECT count(*) FROM saved_trips").fetchone() == (0,)
         assert db.execute("SELECT count(*) FROM favorites").fetchone() == (0,)
+        assert db.execute("SELECT count(*) FROM directory_favorites").fetchone() == (0,)
+
+
+def test_detail_favorites_preserve_filters_and_sync_with_planner(traveler):
+    link = "/places/1?q=museum"
+    response = post(traveler, link, action="add")
+    assert response.status_code == 303 and response.location == link
+    assert 'data-favorites="[1]"' in traveler.get("/").text
+    assert "Remove favorite" in traveler.get(link).text
+    post(traveler, link, action="remove")
+    assert 'data-favorites="[]"' in traveler.get("/").text
+
+
+def test_directory_saves_are_private_and_retry_safe(traveler):
+    link = "/places/node/1241056159"
+    for _ in range(2):
+        assert post(traveler, link, action="add").status_code == 303
+    assert "Favorite places (1)" in traveler.get("/saved").text
+    post(traveler, "/logout")
+    assert "Sign in to add" in traveler.get(link).text
+    other = dict(username="Another", password=PASSWORD)
+    recovery_code(post(traveler, "/register", **other, confirm=PASSWORD))
+    post(traveler, "/login", **other)
+    assert "Add favorite" in traveler.get(link).text
+    remove = "/saved" + link + "/remove"
+    traveler.post(remove, headers=headers(traveler))
+    post(traveler, "/logout")
+    assert post(traveler, "/login?place=node/1241056159", **LOGIN).location == link
+    detail = traveler.get(link)
+    assert detail.cache_control.no_store and "Remove favorite" in detail.text
+    assert f'href="{link}"' in traveler.get("/saved").text
+    assert traveler.post(remove, headers=headers(traveler)).status_code == 303
+    assert "Favorite places (0)" in traveler.get("/saved").text
+
+
+def test_invalid_directory_writes_leave_collection_empty(traveler):
+    link = "/places/node/1241056159"
+    assert traveler.post(link, data={"action": "add"}).status_code == 400
+    assert post(traveler, link, action="toggle").status_code == 400
+    assert traveler.post("/places/way/0", headers=headers(traveler), data={"action": "add"}).status_code == 404
+    assert "Favorite places (0)" in traveler.get("/saved").text
