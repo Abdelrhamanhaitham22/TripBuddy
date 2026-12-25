@@ -131,3 +131,49 @@ def test_invalid_directory_writes_leave_collection_empty(traveler):
     assert post(traveler, link, action="toggle").status_code == 400
     assert traveler.post("/places/way/0", headers=headers(traveler), data={"action": "add"}).status_code == 404
     assert "Favorite places (0)" in traveler.get("/saved").text
+
+
+EDIT = "/saved/trips/1/edit"
+
+
+@pytest.fixture
+def saved_route(traveler):
+    assert traveler.post("/api/trips", headers=headers(traveler), json=route(traveler)).status_code == 204
+    return traveler
+
+
+def changes(**overrides):
+    return dict(days=2, daily_minutes=480, budget=3000, extras=100, revision=0,
+                stop=["2", "1", "3"], day=["2", "1", "1"]) | overrides
+
+
+def test_edit_reorders_days_reprices_and_rejects_stale_writes(saved_route):
+    assert post(saved_route, EDIT, **changes()).status_code == 303
+    stale = post(saved_route, EDIT, **changes(extras=500))
+    assert stale.status_code == 400 and "trip changed" in stale.text
+    page = saved_route.get("/saved").text
+    places = {p["id"]: p for p in saved_route.get("/api/attractions").json}
+    positions = [page.index(places[key]["name"]) for key in (1, 3, 2)]
+    assert positions == sorted(positions)
+    assert page.count("min transfer") == 1
+    total = 100 + sum(places[key]["entry_fee"] for key in (1, 2, 3))
+    assert f"{total} EGP" in page
+
+
+@pytest.mark.parametrize("invalid", [
+    {"days": 1}, {"budget": 99}, {"daily_minutes": 1}, {"stop": ["1", "1", "3"]},
+    {"stop": ["1", "2", "999"]}, {"stop": ["", "", ""]}, {"day": ["1"]},
+])
+def test_invalid_edit_preserves_the_original(saved_route, invalid):
+    original = saved_route.get("/saved").text.split("<summary>", 1)[1].split("<form", 1)[0]
+    assert post(saved_route, EDIT, **changes(**invalid)).status_code == 400
+    assert original in saved_route.get("/saved").text
+
+
+def test_editor_rejects_another_traveler(saved_route):
+    post(saved_route, "/logout")
+    other = dict(username="Guest2", password=PASSWORD)
+    recovery_code(post(saved_route, "/register", **other, confirm=PASSWORD))
+    post(saved_route, "/login", **other)
+    assert saved_route.get(EDIT).status_code == 404
+    assert saved_route.post(EDIT, headers=headers(saved_route), data=changes()).status_code == 404

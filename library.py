@@ -5,7 +5,7 @@ from api import preferences
 from auth import database
 from database import library
 from database.guide import guide_entries
-from services import explore
+from services import editing, explore
 from services.planner import trip_plan
 
 saved = Blueprint("saved", __name__)
@@ -60,6 +60,28 @@ def forget_place(place):
     item = explore.find_place(explore.directory(), place)
     library.remove_favorite(database(), current_user.user_id, item["id"])
     return redirect(url_for(".collection"), 303)
+
+
+@saved.route(f"/saved/trips/{TRIP}/edit", methods=["GET", "POST"])
+@login_required
+def edit_trip(trip_id):
+    owner = current_user.user_id
+    trip = library.owned_trip(database(), owner, trip_id)
+    if not trip:
+        abort(404)
+    guide = guide_entries()
+    error = None
+    if request.method == "POST":
+        try:
+            plan = editing.rebuild(request.form, guide)
+            revision = editing.number(request.form, "revision", 0, 2**63 - 1)
+            library.update_trip(database(), owner, trip_id, (revision, trip_snapshot(plan)))
+        except ValueError as problem:
+            error = str(problem)
+        else:
+            return redirect(url_for(".collection"), 303)
+    return render_template("edit_trip.html", title="Edit itinerary", error=error, guide=guide,
+                           trip=trip, rows=editing.slots(trip, guide, request.form)), 400 if error else 200
 
 
 @saved.post(f"/saved/trips/{TRIP}/remove")

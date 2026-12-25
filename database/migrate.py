@@ -78,7 +78,12 @@ def directory_favorites(db):
     ) STRICT""")
 
 
-MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library, directory_favorites)
+def trip_revisions(db):
+    db.execute("ALTER TABLE saved_trips ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
+
+
+MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library, directory_favorites,
+              trip_revisions)
 
 
 def migrate(path=DATABASE):
