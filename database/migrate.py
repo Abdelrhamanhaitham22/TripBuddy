@@ -82,8 +82,13 @@ def trip_revisions(db):
     db.execute("ALTER TABLE saved_trips ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
 
 
+def trip_sharing(db):
+    db.execute("ALTER TABLE saved_trips ADD COLUMN share_token TEXT")
+    db.execute("CREATE UNIQUE INDEX trip_links ON saved_trips(share_token)")
+
+
 MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library, directory_favorites,
-              trip_revisions)
+              trip_revisions, trip_sharing)
 
 
 def migrate(path=DATABASE):
