@@ -87,8 +87,23 @@ def trip_sharing(db):
     db.execute("CREATE UNIQUE INDEX trip_links ON saved_trips(share_token)")
 
 
+def community(db):
+    db.execute("""CREATE TABLE posts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK(kind IN ('experience','tip','recommendation')),
+        place TEXT,
+        body TEXT NOT NULL CHECK(length(body) BETWEEN 1 AND 1200),
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CHECK(kind != 'recommendation' OR place IS NOT NULL)
+    ) STRICT""")
+    db.execute("CREATE INDEX posts_author ON posts(user_id)")
+    db.execute("CREATE INDEX posts_place ON posts(place, id)")
+    db.execute("CREATE INDEX posts_kind ON posts(kind, id)")
+
+
 MIGRATIONS = (initial_schema, guide_visibility, accounts, profiles, library, directory_favorites,
-              trip_revisions, trip_sharing)
+              trip_revisions, trip_sharing, community)
 
 
 def migrate(path=DATABASE):
