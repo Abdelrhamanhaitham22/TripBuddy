@@ -88,7 +88,11 @@ def generate(credentials, messages, places):
     endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions"
     context = [{k: p[k] for k in ("name", "area", "category", "entry_fee") if k in p} for p in places]
     system = {"role": "system", "content": SYSTEM + " Admission in EGP. " + json.dumps(context)}
-    body = {"model": "@cf/google/gemma-4-26b-a4b-it", "messages": [system, *messages], "max_tokens": 420}
+    # Reserve the completion budget for the visible reply, including longer Arabic drafts.
+    body = {
+        "model": "@cf/google/gemma-4-26b-a4b-it", "messages": [system, *messages],
+        "max_tokens": 1024, "chat_template_kwargs": {"enable_thinking": False},
+    }
     request = Request(endpoint, json.dumps(body).encode(), {"Content-Type": "application/json"})
     request.add_unredirected_header("Authorization", f"Bearer {token}")
     try:
