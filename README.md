@@ -142,6 +142,31 @@ The current planner runs independently of these services. On December 25, 2026, 
 - [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
 
+### Phase 22 personalized Cairo trips
+
+Open **Personalize your route** in the planner. Pick a starting landmark to sort
+affordable first stops by straight-line distance, with hidden gems breaking ties when enabled.
+Travel to the first stop is excluded. Choose an optional service category for the nearest
+listed match after each day's final visit. These suggestions are outside time and spending
+estimates and aren't saved. Check availability, prices and opening hours locally.
+
+With Workers Free configured, opt in and enter a short goal in Arabic or English.
+TripBuddy computes the routes locally and sends the note plus candidate visit sequences
+and public stop details to Cloudflare. Candidates reflect your preferences. The request
+omits account details, exact budget, starting landmark field and device coordinates.
+AI compares up to three closest starts if you picked a landmark, otherwise all eligible
+starts. Check the explanation before relying on it. Only a valid route index can determine
+the itinerary. One possible route needs no AI. Invalid replies, quota limits and provider
+failures keep the local plan. **Try another route** and **Save trip** reuse local calculations
+without the note or a second inference.
+
+POST /api/plan accepts optional `origin` (active attraction ID) and `service` (directory category).
+POST /api/recommendations requires the same trip fields plus the CSRF header, `ai: true`
+and `goal` (1–300 characters). It shares the assistant quota and returns `selection` and
+`variation` alongside the plan. Replay the returned variation with the original plan fields
+when saving. To verify, try a two-day history trip with a café suggestion, generate a second
+route and confirm the previous AI explanation disappears.
+
 ### Phase 21 assistant tools
 
 On /assistant, use Ask for general questions or local guide searches. Find nearby services opens

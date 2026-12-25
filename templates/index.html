@@ -17,7 +17,8 @@
     </div>
   </header>
   <form id="converter"></form>
-  <form id="planner" action="{{ url_for('api.plan') }}" method="post">
+  <form id="planner" action="{{ url_for('api.plan') }}" method="post"
+        {% if connected %}data-recommend="{{ url_for('assistant.recommend') }}" data-token="{{ csrf_token() }}"{% endif %}>
     <h2 tabindex="-1">{{ icon('route') }} Plan your trip</h2>
     <div class="fields">
       <label>Total budget
@@ -85,6 +86,38 @@
       <span>Prioritize hidden gems<small>Discover lesser-known spots in Cairo</small></span>
       <input type="checkbox" name="include_hidden_gems" role="switch" checked>
     </label>
+    <details id="personalize">
+      <summary>Personalize your route{% if connected %} · Optional AI{% endif %}</summary>
+      <div class="fields">
+        <label>Start near
+          <select name="origin">
+            <option value="">No preference</option>
+            {% for place in landmarks|sort(attribute='name') %}
+              <option value="{{ place.id }}">{{ place.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>After each day’s last visit
+          <select name="service">
+            <option value="">No suggestions</option>
+            {% for key, name in services.items() %}
+              <option value="{{ key }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <p class="note">A landmark puts distance ahead of hidden gems. Travel to the first stop and optional suggestions are outside the estimates.</p>
+      {% if connected %}
+        <label><input type="checkbox" id="compare-ai" autocomplete="off"> Let Cloudflare AI compare routes</label>
+        <div id="travel-goal" hidden>
+          <label>What would make this trip special?
+            <textarea id="goal" dir="auto" rows="2" maxlength="300" autocomplete="off"
+              placeholder="I love ancient Egyptian art and quiet courtyards."></textarea>
+          </label>
+          <small>English or Arabic · Only this note and eligible route options with public place details go to Cloudflare. Avoid private details. With a landmark, AI compares up to three closest starts. If AI is unavailable, you’ll get the local plan.</small>
+        </div>
+      {% endif %}
+    </details>
     <p role="alert" tabindex="-1" hidden></p>
     <button class="primary">{{ icon('sparkles') }}<span>Generate My Trip</span>{{ icon('arrow-right') }}</button>
     <noscript>Enable JavaScript to generate your itinerary.</noscript>
@@ -105,6 +138,11 @@
       <p id="route-error" role="alert" hidden></p>
       <h2 tabindex="-1">Your Cairo itinerary</h2>
       <p id="summary" role="status"></p>
+      <div id="recommendation" hidden>
+        <b></b>
+        <p dir="auto"></p>
+        <small></small>
+      </div>
       <div class="usage">
         <div>
           <label for="time-used">Time</label><b id="time-left"></b>
@@ -139,6 +177,11 @@
       <p id="map-status" role="status" hidden></p>
       <div id="daily-summary"></div>
       <ol></ol>
+      <div id="daily-services" hidden>
+        <h3>After your visits</h3>
+        <div></div>
+        <p class="note">Nearest listed matches by straight-line distance. Check hours, availability and prices locally. These extras aren’t scheduled or saved. Map data © OpenStreetMap contributors · <a href="{{ url_for('guide') }}">Cairo guide and license</a></p>
+      </div>
       <p class="note">Transfers use straight-line distances and assumed speeds. Check actual routes, walkability, transit availability and fares locally. Check opening hours and admission prices before visiting.</p>
     </div>
   </section>

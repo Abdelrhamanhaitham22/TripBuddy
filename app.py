@@ -6,12 +6,12 @@ from flask import Flask, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from api import api
-from assistant import assistant
+from assistant import assistant, credentials
 from auth import configure_auth
 from catalog import catalog
 from config import Development, Production
 from database import library
-from database.guide import GuideUnavailable, cairo_directory
+from database.guide import GuideUnavailable, cairo_directory, guide_entries
 from library import saved
 from services import explore
 from profiles import planner_defaults, profiles
@@ -81,7 +81,13 @@ def create_app(config=Production):
 
     @app.get("/")
     def home():
-        return render_template("index.html", **planner_defaults())
+        try:
+            landmarks = guide_entries()
+        except GuideUnavailable:
+            # Keep the planner and currency converter accessible during guide outages.
+            landmarks = []
+        return render_template("index.html", landmarks=landmarks, services=explore.SECTIONS,
+                               connected=bool(credentials()), **planner_defaults())
 
     @app.get("/guide")
     def guide():

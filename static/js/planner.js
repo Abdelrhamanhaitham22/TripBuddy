@@ -6,6 +6,8 @@ const alertBox = form.querySelector("[role=alert]");
 const submitButton = form.querySelector(":scope > button.primary");
 const another = document.querySelector("#another");
 const routeError = document.querySelector("#route-error");
+const compareAI = document.querySelector("#compare-ai");
+const goal = document.querySelector("#goal");
 
 const saveActions = document.querySelector(".save-actions");
 const favorites = new Set(JSON.parse(saveActions?.dataset.favorites ?? "[]"));
@@ -61,6 +63,8 @@ function tripControl(plan, trip) {
 function tripRequest() {
   const fields = new FormData(form);
   return {
+    ...(fields.get("origin") ? {origin: Number(fields.get("origin"))} : {}),
+    service: fields.get("service"),
     transport: fields.get("transport"),
     food_daily: Number(fields.get("food_daily")),
     lodging_nightly: Number(fields.get("lodging_nightly")),
@@ -181,7 +185,40 @@ function displayExpenses(expenses) {
   results.querySelector("#total").textContent = money(expenses.total);
 }
 
+function showRecommendation(plan) {
+  const panel = document.querySelector("#recommendation");
+  const labels = {
+    ai: "AI route pick · Check the suggestion before travelling",
+    single: "Only one route fits · No AI needed",
+    limited: "AI limit reached · Local route",
+    offline: "AI offline · Local route",
+    unavailable: "AI unavailable · Local route",
+  };
+  panel.hidden = !plan.selection && !plan.origin;
+  panel.querySelector("b").textContent = labels[plan.selection] ?? "Starting point";
+  panel.querySelector("p").textContent = plan.reason ?? "";
+  panel.querySelector("small").textContent = plan.origin
+    ? plan.origin.km + " km straight-line from " + plan.origin.name + " to your first stop." : "";
+}
+
+function showServices(services = []) {
+  const panel = document.querySelector("#daily-services");
+  panel.hidden = !services.length;
+  const list = panel.querySelector("div");
+  list.replaceChildren();
+  for (const service of services) {
+    const row = document.createElement("p");
+    const link = document.createElement("a");
+    link.href = service.url;
+    link.textContent = service.name + " · " + service.area;
+    row.append("Day " + service.day + " · ", link, " · " + service.km + " km from " + service.after);
+    list.append(row);
+  }
+}
+
 function displayPlan(plan, trip) {
+  showRecommendation(plan);
+  showServices(plan.services);
   displayDays(plan);
   window.clearTripMap?.();
   displayRouteOptions(plan, trip);
@@ -204,26 +241,31 @@ function showMessage(message) {
   alertBox.scrollIntoView({block: "nearest"});
 }
 
-async function fetchPlan(trip) {
-  const response = await fetch(form.action, {
+async function fetchPlan(trip, preference) {
+  const headers = {"Content-Type": "application/json"};
+  if (preference) headers["X-CSRFToken"] = form.dataset.token;
+  const response = await fetch(preference ? form.dataset.recommend : form.action, {
     method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify(trip),
-    signal: AbortSignal.timeout(15000),
+    headers,
+    body: JSON.stringify(preference ? {...trip, goal: preference, ai: true} : trip),
+    signal: AbortSignal.timeout(preference ? 40000 : 15000),
   });
+  if (response.status === 400 && !response.headers.get("Content-Type")?.includes("application/json")) {
+    return {error: "Refresh the page or turn off AI to plan locally."};
+  }
   if (!response.ok && response.status !== 400) {
     return {error: "The planner is unavailable. Please try again shortly."};
   }
   return response.json();
 }
 
-async function loadPlan(trip) {
+async function loadPlan(trip, preference) {
   form.inert = true;
   results.inert = true;
   another.textContent = "Finding a route…";
   submitButton.querySelector("span").textContent = "Planning your trip…";
   try {
-    const plan = await fetchPlan(trip);
+    const plan = await fetchPlan(trip, preference);
     if (plan?.error) return plan;
     if (!Array.isArray(plan?.itinerary)) return {error: "Invalid itinerary. Please try again."};
     if (!plan.itinerary.length) return {error: "No stops fit. " + plan.message};
@@ -253,10 +295,18 @@ async function generateTrip(event) {
   const trip = tripRequest();
   if (!trip.interests.length) return showMessage("Choose at least one interest.");
   if (trip.extra_expenses > trip.budget) return showMessage("Extras cannot exceed your budget.");
-  const plan = await loadPlan(trip);
+  const preference = compareAI?.checked ? goal.value.trim() : "";
+  if (compareAI?.checked && !preference) return showMessage("Enter a travel preference or turn off AI.");
+  const plan = await loadPlan(trip, preference);
   if (plan.error) return showMessage(plan.error);
-  displayPlan(plan, trip);
+  displayPlan(plan, {...trip, variation: plan.variation ?? 0});
 }
+
+compareAI?.addEventListener("change", () => {
+  document.querySelector("#travel-goal").hidden = !compareAI.checked;
+  goal.required = compareAI.checked;
+  if (compareAI.checked) goal.focus();
+});
 
 form.addEventListener("submit", generateTrip);
 form.addEventListener("input", () => { alertBox.hidden = true; });
