@@ -66,6 +66,32 @@ form { display: grid; gap: 22px; }
 #planner { width: min(92%, 1100px); margin: -58px auto 48px; position: relative; }
 #planner h2 { display: flex; align-items: center; gap: 12px; font-size: 28px; }
 #planner h2 svg { width: 28px; height: 28px; color: var(--teal); }
+#personalize .fields, #travel-goal { margin-top: 14px; }
+#personalize label { min-width: 0; }
+@media (max-width: 640px) {
+  #personalize .fields { grid-template-columns: minmax(0, 1fr); }
+}
+#compare-ai { accent-color: var(--teal); }
+#goal {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  font: 16px/1.5 Inter, sans-serif;
+  resize: vertical;
+}
+#recommendation, #daily-services {
+  margin: 16px 0;
+  background: var(--mint);
+  padding: 16px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+#recommendation b, #daily-services a { color: var(--teal); }
+#recommendation p, #daily-services p { margin: 6px 0; }
+#recommendation p:empty { display: none; }
 #results { width: min(92%, 1240px); margin: 28px auto 56px; }
 #results:not(:has(#map-panel:not([hidden]))) { max-width: 680px; }
 #content:has(#results:not([hidden])) .hero { display: none; }
