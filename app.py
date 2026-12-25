@@ -2,7 +2,7 @@ import mimetypes
 from hashlib import sha256
 from pathlib import Path
 
-from flask import Flask, render_template, request, url_for
+from flask import Flask, redirect, render_template, request, url_for
 
 from api import GuideUnavailable, api, guide_entries
 from config import Development, Production
@@ -65,6 +65,10 @@ def create_app(config=Production):
     @app.get("/")
     def home():
         return render_template("index.html")
+
+    @app.get("/demo")
+    def demo():
+        return redirect(url_for("static", filename="demo/index.html"))
 
     @app.get("/health")
     def health():
