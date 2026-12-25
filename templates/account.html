@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block assets %}
+  <link rel="stylesheet" href="{{ asset_url('css/style.css') }}">
+{% endblock %}
+{% macro token() %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% endmacro %}
+{% macro password(name, label, autocomplete) %}
+  <label>{{ label }}
+    <input type="password" name="{{ name }}" autocomplete="{{ autocomplete }}" required
+      {% if autocomplete == 'new-password' %}minlength="15" maxlength="128"{% endif %}>
+  </label>
+{% endmacro %}
+{% macro replacement() %}
+  {{ password('password', 'New password', 'new-password') }}
+  <small>Use 15 to 128 characters. A long passphrase works well.</small>
+  {{ password('confirm', 'Confirm password', 'new-password') }}
+{% endmacro %}
+{% block content %}
+<header>
+  <div class="brand"><span><svg aria-hidden="true"><use href="{{ asset_url('vendor/icons.svg') }}#send"/></svg></span>TripBuddy</div>
+  <div class="intro"><h1>Explore Cairo,<br><em>your way.</em></h1></div>
+</header>
+<main class="account">
+  <section>
+    <a href="{{ url_for('home') }}">← Back to planner</a>
+    <h2>{{ title }}</h2>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if retry %}
+      <a href="{{ request.path if request.endpoint != 'auth.logout' else url_for('auth.settings') }}">Return to account form</a>
+    {% elif code %}
+      <p>Save this single-use code in a password manager. It appears only here. Any previous code has expired.</p>
+      <code dir="ltr">{{ code }}</code>
+      <a class="primary" href="{{ url_for('auth.login') }}">Continue to sign in</a>
+    {% elif request.endpoint == 'auth.settings' and current_user.is_authenticated %}
+      <p>Signed in as <strong>{{ current_user.username }}</strong> · {{ current_user.role }}</p>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        {{ token() }}<button>Sign out on all devices</button>
+      </form>
+      <details>
+        <summary>Change password</summary>
+        <form method="post">
+          {{ token() }}
+          {{ password('current_password', 'Current password', 'current-password') }}
+          {{ replacement() }}
+          <button class="primary">Change password and sign out</button>
+        </form>
+      </details>
+      <details>
+        <summary>Delete account</summary>
+        <form method="post">
+          {{ token() }}
+          <p>This permanently removes your account. Type <strong>{{ current_user.username }}</strong> to confirm.</p>
+          <label>Confirm username<input name="confirm_delete" autocomplete="off" required></label>
+          {{ password('current_password', 'Current password', 'current-password') }}
+          <button name="action" value="delete">Permanently delete account</button>
+        </form>
+      </details>
+    {% else %}
+      <form method="post">
+        {{ token() }}
+        <label>Username<input name="username" autocomplete="username" maxlength="30" required></label>
+        {% if request.endpoint == 'auth.login' %}
+          {{ password('password', 'Password', 'current-password') }}
+          <label class="remember"><input name="remember" type="checkbox"> Remember me for 14 days</label>
+        {% else %}
+          {% if request.endpoint == 'auth.recover' %}
+            <label>Recovery code<input name="code" autocomplete="off" required></label>
+          {% else %}
+            <small>3–30 English letters, numbers or underscores. No email needed.</small>
+          {% endif %}
+          {{ replacement() }}
+        {% endif %}
+        <button class="primary">{{ title }}</button>
+      </form>
+      {% if request.endpoint == 'auth.login' %}
+        <a href="{{ url_for('auth.register') }}">Create account</a>
+        <a href="{{ url_for('auth.recover') }}">Forgot your password?</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Return to sign in</a>
+      {% endif %}
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

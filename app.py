@@ -5,6 +5,7 @@ from pathlib import Path
 from flask import Flask, redirect, render_template, request, url_for
 
 from api import api
+from auth import configure_auth
 from catalog import catalog
 from config import Development, Production
 from database.guide import GuideUnavailable, guide_entries
@@ -47,7 +48,7 @@ def response_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if response.mimetype == "text/html":
-        response.headers["Cache-Control"] = "no-cache"
+        response.headers["Cache-Control"] = "no-store" if request.blueprint == "auth" else "no-cache"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; "
             "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
@@ -62,6 +63,7 @@ def create_app(config=Production):
     app.config.from_object(config)
     app.register_blueprint(api)
     app.register_blueprint(catalog)
+    configure_auth(app)
     app.after_request(response_headers)
     configure_assets(app)
 

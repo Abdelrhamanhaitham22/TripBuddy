@@ -3,6 +3,8 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 *.db
+*.db-*
+database/session.key
 .env
 .env.*
 *.log

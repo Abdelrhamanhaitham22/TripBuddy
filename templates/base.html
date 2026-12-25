@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TripBuddy | Cairo day trips</title>
+  <title>TripBuddy | {% block title %}Cairo day trips{% endblock %}</title>
+  {% block assets %}
   <link rel="stylesheet" href="{{ asset_url('vendor/leaflet/leaflet.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/style.css') }}">
   <script src="{{ asset_url('vendor/leaflet/leaflet.js') }}" defer></script>
   <script src="{{ asset_url('js/map.js') }}" defer></script>
   <script src="{{ asset_url('js/planner.js') }}" defer></script>
+  {% endblock %}
 </head>
 <body>
   {% block content %}{% endblock %}
