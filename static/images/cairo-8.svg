@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Manial Palace Museum</title>
+  <rect width="160" height="120" fill="#daf3ee"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M27 90V44H54V90M106 90V44H133V90M27 44Q40 12 54 44M106 44Q119 12 133 44M54 55H106M68 90V72Q80 57 92 72V90"/>
+</svg>

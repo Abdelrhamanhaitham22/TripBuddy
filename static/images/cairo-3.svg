@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Khan el-Khalili</title>
+  <rect width="160" height="120" fill="#ffe4ce"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M39 90V58H121V90M30 55L42 27H118L130 55Q117 70 105 55Q93 70 80 55Q67 70 55 55Q43 70 30 55ZM55 55L62 27M80 55V27M105 55L98 27M62 90V74H98V90"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>The Hanging Church</title>
+  <rect width="160" height="120" fill="#daf3ee"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M35 90V43H56V90M104 90V43H125V90M35 43L45 29L56 43M104 43L115 29L125 43M56 64L80 46L104 64M80 46V23M72 30H88M70 90V77Q80 63 90 77V90"/>
+</svg>

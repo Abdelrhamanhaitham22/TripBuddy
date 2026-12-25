@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Museum of Islamic Art</title>
+  <rect width="160" height="120" fill="#daf3ee"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M80 15L91 34L113 29L108 51L127 62L108 73L113 95L91 90L80 109L69 90L47 95L52 73L33 62L52 51L47 29L69 34ZM80 42L100 62L80 82L60 62Z"/>
+</svg>

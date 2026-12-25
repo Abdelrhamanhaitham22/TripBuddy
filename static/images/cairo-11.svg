@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Roda Island Nilometer</title>
+  <rect width="160" height="120" fill="#daf3ee"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M71 79V31H89V79M65 31H95V21H65ZM71 44H80M71 57H80M27 78Q40 68 53 78T79 78T105 78T131 78M27 90Q40 80 53 90T79 90T105 90T131 90"/>
+</svg>
