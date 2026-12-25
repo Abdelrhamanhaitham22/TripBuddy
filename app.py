@@ -9,7 +9,7 @@ from api import api
 from auth import configure_auth
 from catalog import catalog
 from config import Development, Production
-from database.guide import GuideUnavailable, cairo_directory, guide_entries
+from database.guide import GuideUnavailable, cairo_directory
 from library import saved
 from profiles import planner_defaults, profiles
 
@@ -81,7 +81,7 @@ def create_app(config=Production):
 
     @app.get("/guide")
     def guide():
-        return render_template("guide.html", places=guide_entries())
+        return render_template("guide.html", **cairo_directory())
 
     @app.get("/demo")
     def demo():
@@ -96,7 +96,7 @@ def create_app(config=Production):
     def unavailable_guide(error):
         app.logger.error("Guide unavailable: %s", error, exc_info=True)
         if request.endpoint == "guide":
-            return render_template("guide.html", places=[]), 503
+            return render_template("guide.html", attractions=[]), 503
         return {"error": "The Cairo guide is temporarily unavailable. Please try again shortly."}, 503
 
     return app
