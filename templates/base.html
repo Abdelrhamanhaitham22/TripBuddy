@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TripBuddy | Cairo day trips</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=7) }}">
-  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/map.js', v=6) }}" defer></script>
-  <script src="{{ url_for('static', filename='js/planner.js', v=7) }}" defer></script>
+  <link rel="stylesheet" href="{{ asset_url('vendor/leaflet/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/style.css') }}">
+  <script src="{{ asset_url('vendor/leaflet/leaflet.js') }}" defer></script>
+  <script src="{{ asset_url('js/map.js') }}" defer></script>
+  <script src="{{ asset_url('js/planner.js') }}" defer></script>
 </head>
 <body>
   {% block content %}{% endblock %}

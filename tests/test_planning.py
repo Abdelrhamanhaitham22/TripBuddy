@@ -22,6 +22,7 @@ def test_health_confirms_guide_is_ready(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json == {"status": "ok"}
+    assert response.cache_control.no_store
 
 
 @pytest.mark.parametrize("failure", ["missing", "empty", "corrupt", "incompatible"])
@@ -126,9 +127,11 @@ def test_park_needs_full_visit_time_and_admission_after_extras(client, budget, h
 
 
 def test_zero_budget_still_allows_free_gem(client):
-    trip = client.post("/api/plan", json={
+    response = client.post("/api/plan", json={
         "budget": 0, "available_hours": 24, "interests": ["architecture"],
-    }).json
+    })
+    assert response.cache_control.no_store
+    trip = response.json
     assert [stop["id"] for stop in trip["itinerary"]] == [12]
     assert trip["expenses"]["total"] == 0
     assert trip["starting_options"] == 1

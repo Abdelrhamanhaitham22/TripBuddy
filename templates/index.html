@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% macro icon(name) -%}
-<svg aria-hidden="true"><use href="/static/vendor/icons.svg#{{ name }}"/></svg>
+<svg aria-hidden="true"><use href="{{ asset_url('vendor/icons.svg') }}#{{ name }}"/></svg>
 {%- endmacro %}
 {% block content %}
 <header>

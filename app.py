@@ -1,13 +1,66 @@
-from flask import Flask, render_template
+import mimetypes
+from hashlib import sha256
+from pathlib import Path
+
+from flask import Flask, render_template, request, url_for
 
 from api import GuideUnavailable, api, guide_entries
 from config import Development, Production
+
+
+def asset_version(path):
+    # A corrected MIME type must also invalidate a previously cached response.
+    content_type, _ = mimetypes.guess_type(path)
+    return sha256(f"{content_type}\0".encode() + path.read_bytes()).hexdigest()[:16]
+
+
+def asset_versions(app):
+    if app.config["SEND_FILE_MAX_AGE_DEFAULT"] == 0:
+        return {}
+    root = Path(app.static_folder)
+    return {
+        path.relative_to(root).as_posix(): asset_version(path)
+        for path in root.rglob("*") if path.suffix in {".css", ".js", ".svg"} and path.is_file()
+    }
+
+
+def configure_assets(app):
+    mimetypes.add_type("text/javascript", ".js")
+    versions = asset_versions(app)
+
+    @app.template_global()
+    def asset_url(filename):
+        return url_for("static", filename=filename, v=versions.get(filename))
+
+    @app.after_request
+    def cache_versioned_assets(response):
+        if request.endpoint == "static" and response.status_code in (200, 304):
+            filename = request.view_args["filename"]
+            if filename in versions and request.args.get("v") == versions[filename]:
+                response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
+def response_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.mimetype == "text/html":
+        response.headers["Cache-Control"] = "no-cache"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; "
+            "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        )
+    elif request.endpoint != "static":
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def create_app(config=Production):
     app = Flask(__name__)
     app.config.from_object(config)
     app.register_blueprint(api)
+    app.after_request(response_headers)
+    configure_assets(app)
 
     @app.get("/")
     def home():
