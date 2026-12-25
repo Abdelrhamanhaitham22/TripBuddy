@@ -61,6 +61,8 @@ def search(data, filters):
             return False
         if limit is not None and ("entry_fee" not in place or place["entry_fee"] > limit):
             return False
+        if not terms:
+            return True
         fields = [place.get(key, "") for key in ("name", "area", "category", "description", "tip")]
         text = normalized(" ".join(fields + [SECTIONS.get(place["category"], "")]))
         return all(term in text for term in terms)

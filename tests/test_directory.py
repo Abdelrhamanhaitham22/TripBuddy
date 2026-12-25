@@ -1,6 +1,10 @@
+import json
 import re
 from collections import Counter
 
+import pytest
+
+from database.guide import DIRECTORY
 from database.seed import seed
 
 
@@ -12,6 +16,25 @@ def test_broken_directory_reports_outage_but_keeps_planning_available(client, tm
     for path in ("/health", "/api/places"):
         assert client.get(path).status_code == 503
     assert client.get("/api/attractions").status_code == 200
+
+
+@pytest.mark.parametrize("damage", ["missing", "empty", "duplicate", "coordinates"])
+def test_guide_replacement_detects_bad_data_and_recovers(client, tmp_path, monkeypatch, damage):
+    seed(client.application.config["DATABASE"])
+    path = tmp_path / "directory.json"
+    original = DIRECTORY.read_text(encoding="utf-8")
+    path.write_text(original, encoding="utf-8")
+    monkeypatch.setattr("database.guide.DIRECTORY", path)
+    assert client.get("/health").status_code == 200
+    data = json.loads(original)
+    row = data["listings"][0]
+    data["listings"] = {"missing": [{}], "empty": [], "duplicate": [row, row],
+                        "coordinates": [dict(row, latitude=91)]}[damage]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert client.get("/health").status_code == 503
+    assert client.get("/nearby").status_code == 503
+    path.write_text(original, encoding="utf-8")
+    assert client.get("/health").status_code == 200
 
 
 def test_directory_covers_cairo_without_changing_planner_stops(client):
