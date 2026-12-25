@@ -1,24 +1,89 @@
 {% extends "base.html" %}
+{% macro icon(name) -%}
+<svg aria-hidden="true"><use href="/static/vendor/icons.svg#{{ name }}"/></svg>
+{%- endmacro %}
 {% block content %}
-  <div>
-    <small>Trip planner coming soon</small>
-    <h1>A day in Cairo,<br><em>your way.</em></h1>
-    <p>Tell us what you love, how much time you have and what you want to spend. TripBuddy will turn it into a day out in Cairo.</p>
+<header>
+  <div class="brand"><span>{{ icon('send') }}</span>TripBuddy</div>
+  <div class="intro">
+    <h1>Explore Cairo,<br><em>your way.</em></h1>
+    <p>A personal day trip built around your time, budget and interests.</p>
   </div>
-  <svg viewBox="0 0 400 400" aria-hidden="true">
-    <defs><clipPath id="arch"><path d="M10 390V200a190 190 0 0 1 380 0v190Z"/></clipPath></defs>
-    <g clip-path="url(#arch)">
-      <path fill="#ffe8bc" d="M0 0h400v400H0z"/>
-      <circle cx="265" cy="142" r="74" fill="#ff803a"/>
-      <path fill="#dd8658" d="M110 320 302 182l134 138Z"/>
-      <path fill="#aa5137" d="m302 182 30 138h104Z"/>
-      <path fill="#f3b367" d="M-90 320 132 115l215 205Z"/>
-      <path fill="#bc653c" d="m132 115 47 205h168Z"/>
-      <path fill="#11857c" d="M0 302Q94 270 216 306T400 297V400H0Z"/>
-      <path fill="#084a48" d="M0 324Q103 366 260 330T400 334V400H0Z"/>
-      <path fill="#fff9ec" d="m216 322 52-96-13 96Zm46 0 7-77 19 77Z"/>
-      <path fill="#112f36" d="M199 325h99l-18 12h-63Z"/>
-      <path stroke="#69bab0" stroke-width="3" d="M70 359h110m39-12h65m-126 22h85"/>
-    </g>
-  </svg>
+  <div class="location">{{ icon('map-pin') }} Cairo, Egypt</div>
+</header>
+<main>
+  <form id="planner" action="{{ url_for('api.plan') }}" method="post">
+    <div class="kicker">{{ icon('route') }} Trip planner</div>
+    <h2 tabindex="-1">Plan your day</h2>
+    <div class="fields">
+      <label>Total budget
+        <span class="field">{{ icon('wallet') }}
+          <input type="number" name="budget" min="0" required value="1500"> EGP
+        </span>
+      </label>
+      <label>Available time
+        <span class="field">{{ icon('clock-3') }}
+          <input type="number" name="available_hours" min="0.01" max="24" step="any" required value="6"> hours
+        </span>
+      </label>
+    </div>
+    <label>Extra expenses <small>(optional)</small>
+      <span class="field">{{ icon('coins') }}
+        <input type="number" name="extra_expenses" min="0" placeholder="Food, transport, etc."> EGP
+      </span>
+    </label>
+    <fieldset>
+      <legend>What interests you? <small>Select one or more</small></legend>
+      <div class="choices">
+        {% for name, symbol in [('History','landmark'), ('Culture','drama'), ('Shopping','shopping-bag'),
+                                ('Nature','trees'), ('Sightseeing','camera'), ('Architecture','building-2')] %}
+        <label class="choice">
+          <input type="checkbox" name="interests" value="{{ name|lower }}" {% if loop.index <= 2 %}checked{% endif %}>
+          {{ icon(symbol) }}{{ name }}<span>{{ icon('check') }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label class="gems">
+      {{ icon('gem') }}
+      <span>Prioritize hidden gems<small>Discover lesser-known spots in Cairo</small></span>
+      <input type="checkbox" name="include_hidden_gems" role="switch" checked>
+    </label>
+    <p role="alert" hidden></p>
+    <button class="primary">{{ icon('sparkles') }}<span>Generate My Trip</span>{{ icon('arrow-right') }}</button>
+    <noscript>Enable JavaScript to generate your itinerary.</noscript>
+  </form>
+  <section id="results" hidden>
+    <button id="edit">{{ icon('arrow-left') }} Edit trip</button>
+    <h2 tabindex="-1">Your Cairo itinerary</h2>
+    <p id="summary"></p>
+    <dl>
+      <div><dt>Entry fees</dt><dd id="fees"></dd></div>
+      <div><dt>Extras</dt><dd id="extras"></dd></div>
+      <div><dt>Total</dt><dd id="total"></dd></div>
+      <div><dt>Left</dt><dd id="left"></dd></div>
+    </dl>
+    <ol></ol>
+    <p class="note">Estimates include transfers between stops. Check opening hours and admission prices before visiting.</p>
+  </section>
+  <template id="stop">
+    <li>
+      <p class="transfer"></p>
+      <article>
+        <img alt="" width="76" height="76">
+        <div>
+          <strong>{{ icon('gem') }} Hidden gem</strong>
+          <h3></h3>
+          <p class="meta"></p>
+        </div>
+        <p class="description"></p>
+        <details>
+          <summary>Visiting tips</summary>
+          <p class="hours"></p>
+          <p class="notes"></p>
+        </details>
+      </article>
+    </li>
+  </template>
+</main>
 {% endblock %}
