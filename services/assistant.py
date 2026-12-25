@@ -65,7 +65,7 @@ def matches(question):
 def relevance(place, words):
     name = set(re.findall(r"\w+", explore.normalized(place["name"])))
     area = set(explore.normalized(place["area"]).split())
-    meaningful = words - {"a", "the", "in", "of", "to", "and", "cairo", "el", "al"}
+    meaningful = words - {"a", "the", "in", "of", "to", "and", "cairo", "egypt", "el", "al"}
     return 2 * len(meaningful & name) + len(meaningful & area)
 
 
@@ -92,7 +92,7 @@ def generate(credentials, messages, places):
     request = Request(endpoint, json.dumps(body).encode(), {"Content-Type": "application/json"})
     request.add_unredirected_header("Authorization", f"Bearer {token}")
     try:
-        with urlopen(request, timeout=12) as response:
+        with urlopen(request, timeout=30) as response:
             return completion(json.loads(response.read(65536)))
     except (OSError, HTTPException, ValueError, RecursionError):
         # Never echo provider errors or retry a potentially metered request.

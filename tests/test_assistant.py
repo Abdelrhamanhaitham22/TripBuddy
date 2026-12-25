@@ -87,3 +87,10 @@ def test_unconfigured_host_stays_local_even_when_ai_requested(client, ask):
     assert page.cache_control.no_store and "AI is offline" in page.text
     assert 'id="ai"' not in page.text
     assert ask("Cafes", ai=True).json["mode"] == "guide"
+
+
+def test_country_question_does_not_suggest_egypt_air_hospital(ask):
+    with patch("services.assistant.urlopen", return_value=success()):
+        response = ask("What is the capital of Egypt? One word.", ai=True)
+    assert response.json["places"] == []
+    assert response.json["mode"] == "ai"
