@@ -61,7 +61,10 @@ def test_follow_up_preserves_only_bounded_chat_context(ask):
     assert [m["content"] for m in outgoing[1:]] == history + ["س" * 800]
 
 
-@pytest.mark.parametrize("failure", [TimeoutError(), b"not json", b'{"choices":[]}', b'{"choices":[null]}'])
+@pytest.mark.parametrize("failure", [
+    TimeoutError(), b"not json", b'{"choices":[]}', b'{"choices":[null]}',
+    b'{"choices":[{"finish_reason":"length","message":{"content":"Incomplete draft"}}]}',
+])
 def test_provider_failure_preserves_guide_results(ask, failure):
     boundary = failure if isinstance(failure, Exception) else BytesIO(failure)
     with patch("services.assistant.urlopen", side_effect=[boundary]):
