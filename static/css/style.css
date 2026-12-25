@@ -503,13 +503,23 @@ nav a { color: #38505b; text-decoration: none; font-size: 14px; font-weight: 620
 .listings p { margin: 8px 0 0; }
 .place > p { grid-column: 1 / -1; margin: 0; }
 .place .meta { font-size: 13px; }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   :root { --bar: 104px; }
   .nav-inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 60px 44px; }
   nav .brand { font-size: 21px; justify-self: start; }
   .session { grid-area: 1 / 2; }
   .session a { min-width: 80px; padding: 8px 14px; }
-  .destinations { grid-column: 1 / -1; justify-content: space-around; gap: 5px; }
+  .destinations { grid-column: 1 / -1; justify-content: space-between; gap: 10px; overflow-x: auto; white-space: nowrap; }
   .destinations a { font-size: clamp(11px, 3.35vw, 14px); }
   .place { padding: 14px; gap: 12px; }
+}
+@media (max-width: 520px) {
+  :root:has(.destinations a:nth-child(6)) { --bar: 136px; }
+  .nav-inner { grid-template-rows: 60px 1fr; }
+  .destinations:has(a:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .destinations a { justify-content: center; }
 }

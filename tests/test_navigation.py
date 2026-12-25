@@ -15,7 +15,7 @@ def test_guest_guide_lists_current_places_without_private_links(client):
 
 def test_signed_in_navigation_stays_available_across_sections(signed_in):
     seed(signed_in.application.config["DATABASE"])
-    paths = ("/", "/guide", "/assistant", "/profile", "/saved", "/settings")
+    paths = ("/", "/guide", "/assistant", "/community", "/profile", "/saved", "/settings")
     for path in paths:
         page = signed_in.get(path)
         assert page.status_code == 200 and page.cache_control.no_store

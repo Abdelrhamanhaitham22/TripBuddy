@@ -19,7 +19,7 @@ class PageAssets(HTMLParser):
 def planner_assets(page):
     assets = PageAssets()
     assets.feed(page.get_data(as_text=True))
-    assets.urls.difference_update({"/", "/guide", "/assistant", "/login", "https://www.exchangerate-api.com"})
+    assets.urls.difference_update({"/", "/guide", "/assistant", "/community", "/login", "https://www.exchangerate-api.com"})
     assert assets.urls
     return assets.urls
 

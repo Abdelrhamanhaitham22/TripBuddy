@@ -29,7 +29,7 @@ def configure_auth(app):
 
 
 def limit_account_requests():
-    if request.blueprint == "assistant":
+    if request.blueprint in {"assistant", "community"}:
         request.max_content_length = 32768
     elif request.blueprint in {"auth", "profiles", "saved"}:
         request.max_content_length = 8192

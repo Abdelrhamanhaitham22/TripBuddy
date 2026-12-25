@@ -142,6 +142,19 @@ The current planner runs independently of these services. On December 25, 2026, 
 - [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
 
+### Phase 24 community
+
+Run `python -m database.migrate` after backing up the database. Version 9 adds public posts.
+Open /community or follow the community link from a Cairo place. Anyone can read posts,
+filter by place and topic, and page through older entries. Registered users can publish
+experiences, travel tips and recommendations. Recommendations require a current guide
+place or service. Posts display the username and UTC time even for private profiles.
+
+Posts are plain text up to 1,200 characters. Each account can post six times per 15 minutes,
+with a shared limit of 30 per address. Authors and administrators can permanently remove
+posts. Deleting an account also removes its posts. To verify access, publish a tip in a
+test database, view it signed out and remove it as the author. No AI or external storage is used.
+
 ### Phase 23 Arabic and English translation
 
 On /assistant, enable Cloudflare AI and choose Translate English to Arabic or
@@ -221,7 +234,7 @@ On wider screens, the map stays beside the route as you scroll. On phones it app
 
 ### Initial deployment
 
-Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py assistant.py auth.py profiles.py library.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
+Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py assistant.py auth.py community.py profiles.py library.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
 
 In the hosting Bash console run
 

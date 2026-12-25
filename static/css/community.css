@@ -1,0 +1,21 @@
+.community { width: min(92%, 760px); margin: 40px auto; overflow-wrap: anywhere; }
+.community h1 { font-size: clamp(36px, 6vw, 56px); margin: 8px 0; }
+.community a, .post strong { color: var(--teal); }
+.community small { display: block; font-size: 13px; color: var(--muted); }
+.community form { gap: 14px; margin-top: 12px; grid-template-columns: minmax(0, 1fr); }
+.community :is(select, textarea) {
+  display: block; width: 100%; padding: 12px; margin-top: 6px; line-height: 1.5;
+  font-family: inherit; font-size: 16px; color: inherit; background: white;
+  border: 1px solid #99afb3; border-radius: 12px; resize: vertical;
+}
+.composer, .post { padding: 20px; border: 1px solid var(--line); border-radius: 18px; margin: 16px 0; background: white; }
+.composer, .topics a[aria-current] { background: var(--mint); }
+.topics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+.topics a { padding: 7px 12px; border-radius: 20px; text-decoration: none; border: 1px solid var(--line); font-weight: 600; }
+.topics a[aria-current], .topics a:hover { border-color: var(--teal); }
+.community .filter { grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 16px 0; }
+.filter button { padding: 12px 4px; }
+.post p { white-space: pre-wrap; font-size: 17px; }
+.post a { display: inline-block; margin-top: 12px; }
+.post svg { vertical-align: middle; }
+.post :is(summary, button), .community [role=alert] { color: #a32b0e; text-align: start; font-size: 14px; }

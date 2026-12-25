@@ -47,7 +47,7 @@
         <summary>Delete account</summary>
         <form method="post">
           {{ token() }}
-          <p>This permanently removes your account, profile, favorites and trips. Type <strong>{{ current_user.username }}</strong> to confirm.</p>
+          <p>This permanently removes your account, profile, community posts, favorites and trips. Type <strong>{{ current_user.username }}</strong> to confirm.</p>
           <label>Confirm username<input name="confirm_delete" autocomplete="off" required></label>
           {{ password('current_password', 'Current password', 'current-password') }}
           <button name="action" value="delete">Permanently delete account</button>
