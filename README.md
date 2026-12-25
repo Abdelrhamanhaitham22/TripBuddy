@@ -106,9 +106,17 @@ The current planner runs independently of these services. On December 25, 2026, 
 - [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
 
+### Phase 11 accounts
+
+Planning still works as a guest. Choose **Sign in → Create account** and save the single-use recovery code in a password manager. There is no email or SMS recovery. A password change or recovery replaces the code and signs out all devices. Losing both the password and code prevents self-service recovery. Remember me sets a 14-day browser cookie. Sign out on shared devices.
+
+Users can change passwords and delete accounts under **Account**. Only the hosting operator can assign roles. Run `python -m database.accounts USERNAME admin` or substitute `user` to revoke the role. Both invalidate existing logins. No administrator is created automatically.
+
+For an upgrade, take a private backup before replacing files. Install the updated requirements, generate a private signing key once and run `python -m database.migrate` before reloading. Never publish the database, snapshots or key. Without a key file, the app generates a temporary key for that process and restarting invalidates logins. Use HTTPS in production. The development server allows local HTTP cookies.
+
 ### Initial deployment
 
-Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
+Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py auth.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
 
 In the hosting Bash console run
 
@@ -117,6 +125,8 @@ cd ~/tripbuddy
 unzip tripbuddy.zip
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
+umask 077
+test -f database/session.key || openssl rand -out database/session.key 32
 .venv/bin/python -m database.seed
 ```
 

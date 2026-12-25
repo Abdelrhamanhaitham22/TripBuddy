@@ -16,14 +16,19 @@ class PageAssets(HTMLParser):
                 self.urls.add(link.split("#")[0])
 
 
+def planner_assets(page):
+    assets = PageAssets()
+    assets.feed(page.get_data(as_text=True))
+    assets.urls.remove("/login")
+    assert assets.urls
+    return assets.urls
+
+
 def test_only_current_asset_urls_are_cached_long_term():
     client = app.test_client()
     page = client.get("/")
     assert page.cache_control.no_cache
-    assets = PageAssets()
-    assets.feed(page.get_data(as_text=True))
-    assert assets.urls
-    for url in assets.urls:
+    for url in planner_assets(page):
         with client.get(url) as current:
             assert current.status_code == 200
             if urlsplit(url).path.endswith(".js"):
@@ -40,10 +45,7 @@ def test_only_current_asset_urls_are_cached_long_term():
 
 def test_development_assets_do_not_require_restart_after_edits():
     client = create_app(Development).test_client()
-    assets = PageAssets()
-    assets.feed(client.get("/").get_data(as_text=True))
-    assert assets.urls
-    for url in assets.urls:
+    for url in planner_assets(client.get("/")):
         with client.get(url) as response:
             assert response.cache_control.no_cache
             assert not response.cache_control.immutable

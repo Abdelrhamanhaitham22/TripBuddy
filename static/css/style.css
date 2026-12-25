@@ -298,3 +298,48 @@ details p { margin-top: 8px; }
 @media (min-width: 761px) and (max-width: 1000px) {
   #map-panel { width: 42%; }
 }
+
+.planner-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.planner-title a, .account a {
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.planner-title a {
+  flex: none;
+  padding: 9px 15px;
+  border-radius: 24px;
+  border: 1px solid #b7dcd6;
+  text-decoration: none;
+}
+.planner-title a:hover { background: var(--mint); }
+.account section, .account form { display: grid; gap: 18px; max-width: 420px; }
+.account section { overflow-wrap: anywhere; }
+.account p { margin: 0; }
+.account label { display: grid; gap: 7px; }
+.account label.remember { display: flex; align-items: center; font-size: 14px; }
+.account input[type=checkbox] { accent-color: var(--teal); width: 18px; height: 18px; }
+.account input:not([type=checkbox]) {
+  min-width: 0;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 400 16px Inter, sans-serif;
+  color: inherit;
+}
+.account small { margin-top: -12px; }
+.account code { padding: 16px; border-radius: 10px; background: var(--mint); user-select: all; }
+.account a.primary { color: white; text-align: center; text-decoration: none; }
+.account details { padding-top: 18px; border-top: 1px solid var(--line); }
+.account details form { margin-top: 18px; }
+.account details:last-child :is(summary, button) { color: #a32b0e; }
+@media (max-width: 400px) {
+  .planner-title h2 { font-size: 8vw; }
+  .planner-title a { padding-inline: 12px; }
+}
+@media (max-width: 760px) {
+  body:has(.account) header { height: 110px; justify-content: center; }
+  body:has(.account) .intro { display: none; }
+}

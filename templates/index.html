@@ -13,9 +13,16 @@
 </header>
 <main>
   <form id="planner" action="{{ url_for('api.plan') }}" method="post">
-    <div>
-      <div class="kicker">{{ icon('route') }} Trip planner</div>
-      <h2 tabindex="-1">Plan your day</h2>
+    <div class="planner-title">
+      <div>
+        <div class="kicker">{{ icon('route') }} Trip planner</div>
+        <h2 tabindex="-1">Plan your day</h2>
+      </div>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('auth.settings') }}">Account</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Sign in</a>
+      {% endif %}
     </div>
     <div class="fields">
       <label>Total budget
