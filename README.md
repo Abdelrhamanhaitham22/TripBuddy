@@ -1,6 +1,19 @@
 # TripBuddy
 
-ByteVoyagers' Cairo day planner. The preview at `/` and status check at `/health` remain unchanged in Phase 2. The SQLite guide is ready for the planner.
+ByteVoyagers' Cairo day planner. Phase 3 adds the planning API alongside the preview at `/` and status check at `/health`.
+
+## Planning API
+
+GET [attractions](https://abdelrahman22.pythonanywhere.com/api/attractions) or [hidden gems](https://abdelrahman22.pythonanywhere.com/api/hidden-gems) for JSON arrays. Use the category names from the guide. Try a plan in PowerShell.
+
+```powershell
+$trip = '{"budget":1500,"available_hours":6,"interests":["history","culture"],"extra_expenses":200,"include_hidden_gems":true}'
+Invoke-RestMethod https://abdelrahman22.pythonanywhere.com/api/plan -Method Post -ContentType application/json -Body $trip
+```
+
+Budget and optional extra expenses (default 0) are nonnegative whole EGP. Reserve extras for transport, food and personal spending within the budget. Choose at least one interest and a positive duration up to 24 hours. Fractional hours count in whole minutes. Invalid inputs return HTTP 400 with an error message.
+
+The first feasible stop follows guide order. The optional hidden gem preference moves gems to the front and breaks distance ties. With it off, gems remain eligible. Each next stop is the nearest remaining match that fits. Transfers use straight-line distance at 15 km/h rounded up plus 10 minutes. Estimates exclude travel to the first stop and from the last. Check opening hours separately. The response includes the itinerary, minutes for visits and transfers, expense breakdown and remaining time and money. An empty itinerary includes a suggestion.
 
 ## Cairo guide
 
@@ -30,7 +43,7 @@ Open http://127.0.0.1:5000/ and check http://127.0.0.1:5000/health for a 200 res
 
 Renew the free app monthly from the Web dashboard. The following steps describe the initial deployment.
 
-Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
+Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
 
 In the hosting Bash console run
 
