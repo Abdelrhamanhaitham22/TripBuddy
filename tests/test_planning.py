@@ -1,0 +1,84 @@
+import json
+
+import pytest
+
+from app import create_app
+from database.seed import GUIDE, seed
+
+
+@pytest.fixture
+def client(tmp_path):
+    app = create_app()
+    path = tmp_path / "guide.db"
+    seed(path)
+    app.config.update(TESTING=True, DATABASE=path)
+    return app.test_client()
+
+
+def test_public_guide_exposes_only_flagged_places_as_gems(client):
+    guide = json.loads(GUIDE.read_text(encoding="utf-8"))
+    assert client.get("/api/attractions").json == guide
+    gems = client.get("/api/hidden-gems").json
+    assert gems == [place for place in guide if place["is_hidden_gem"]]
+    assert all(place["is_hidden_gem"] is True for place in gems)
+
+
+@pytest.mark.parametrize("payload", [
+    [], {}, {"budget": -1}, {"budget": True}, {"budget": 10.5},
+    {"available_hours": 0}, {"available_hours": 24.01}, {"available_hours": "2"},
+    {"extra_expenses": -1}, {"extra_expenses": 201}, {"include_hidden_gems": "false"},
+    {"interests": []}, {"interests": "culture"}, {"interests": [{}]},
+    {"interests": ["nature", "unknown"]},
+])
+def test_invalid_trip_returns_actionable_error(client, payload):
+    if isinstance(payload, dict) and payload:
+        payload = {"budget": 200, "available_hours": 2, "interests": ["nature"]} | payload
+    response = client.post("/api/plan", json=payload)
+    assert response.status_code == 400
+    assert response.json["error"]
+
+
+@pytest.mark.parametrize(("budget", "hours", "expected"), [
+    (250, 1.5, [4]), (249, 1.5, []), (250, 1.49, []),
+])
+def test_park_needs_full_visit_time_and_admission_after_extras(client, budget, hours, expected):
+    trip = client.post("/api/plan", json={
+        "budget": budget, "available_hours": hours, "interests": ["nature"], "extra_expenses": 50,
+    }).json
+    assert [stop["id"] for stop in trip["itinerary"]] == expected
+    assert bool(trip["message"]) == (not expected)
+
+
+def test_zero_budget_still_allows_free_gem(client):
+    trip = client.post("/api/plan", json={
+        "budget": 0, "available_hours": 24, "interests": ["architecture"],
+    }).json
+    assert [stop["id"] for stop in trip["itinerary"]] == [12]
+    assert trip["expenses"]["total"] == 0
+
+
+@pytest.mark.parametrize(("minutes", "budget", "ids"), [
+    (195, 850, [9, 2]), (194, 850, [9, 14]), (195, 849, [9, 14]),
+])
+def test_gem_then_nearest_affordable_visit_including_transfer(client, minutes, budget, ids):
+    trip = client.post("/api/plan", json={
+        "budget": budget, "available_hours": minutes / 60, "extra_expenses": 200,
+        "interests": ["history", "culture"], "include_hidden_gems": True,
+    }).json
+    assert [stop["id"] for stop in trip["itinerary"]] == ids
+    assert trip["travel_minutes"] == {2: 15, 14: 18}[ids[1]]
+    assert trip["total_minutes"] == {2: 195, 14: 168}[ids[1]]
+    assert trip["remaining_minutes"] == minutes - trip["total_minutes"]
+
+
+def test_decimal_hours_preserve_whole_minutes_and_expense_breakdown(client):
+    trip = client.post("/api/plan", json={
+        "budget": 850, "available_hours": 2.05, "extra_expenses": 200,
+        "interests": ["history", "history"],
+    }).json
+    assert [stop["id"] for stop in trip["itinerary"]] == [1]
+    assert trip["remaining_minutes"] == 3
+    assert trip["expenses"] == {
+        "currency": "EGP", "entry_fees": 550, "extra_expenses": 200,
+        "total": 750, "remaining": 100,
+    }

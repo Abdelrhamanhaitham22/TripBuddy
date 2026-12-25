@@ -1,11 +1,13 @@
 from flask import Flask, render_template
 
+from api import api
 from config import Development, Production
 
 
 def create_app(config=Production):
     app = Flask(__name__)
     app.config.from_object(config)
+    app.register_blueprint(api)
 
     @app.get("/")
     def home():
