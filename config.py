@@ -3,6 +3,7 @@ from database import DATABASE as GUIDE_DATABASE
 
 class Production:
     DEBUG = False
+    PLAN_REQUEST_BYTES = 8192
     DATABASE = GUIDE_DATABASE
 
 
