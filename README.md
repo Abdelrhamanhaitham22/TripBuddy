@@ -1,8 +1,8 @@
 # TripBuddy
 
-TripBuddy helps tourists plan a day in Cairo around their budget, available time and interests. It generates suggested itineraries, displays attractions on an interactive map, estimates expenses and highlights hidden gems. Built by ByteVoyagers with Flask, SQLite, JavaScript and Leaflet.
+TripBuddy helps tourists plan one to seven days in Cairo around their budget, available time and interests. It generates suggested itineraries, displays attractions on an interactive map, estimates expenses and highlights hidden gems. Built by ByteVoyagers with Flask, SQLite, JavaScript and Leaflet.
 
-[Plan a trip](https://abdelrahman22.pythonanywhere.com/) · [Open the six-slide pitch](https://abdelrahman22.pythonanywhere.com/demo) · [Watch the 35-second walkthrough](static/demo/walkthrough.mp4) · [Presenter notes](PITCH.md) · [Download the QR code](static/demo/qr.png)
+[Plan a trip](https://abdelrahman22.pythonanywhere.com/) · [Open the eight-slide pitch](https://abdelrahman22.pythonanywhere.com/demo) · [Watch the 35-second walkthrough](static/demo/walkthrough.mp4) · [Presenter notes](PITCH.md) · [Download the QR code](static/demo/qr.png)
 
 ![TripBuddy's three-stop Cairo itinerary with a numbered map, time and budget](static/demo/route.jpg)
 
@@ -13,6 +13,18 @@ Set a budget and available hours, reserve extra expenses, choose interests and g
 Open **Currency converter** on the planner to convert between EGP, USD, EUR, GBP, SAR and AED. For EGP results within the planner limit, apply the displayed estimate rounded down to whole pounds. **Compare costs in** shows estimates alongside the original EGP amounts on generated and saved trips. Shared pages omit personal spending.
 
 TripBuddy sends only an EGP feed request to [ExchangeRate-API](https://www.exchangerate-api.com/docs/free). Each running worker caches rates in memory until the next daily update and waits at least an hour between attempts. After a missed update, the interface labels cached estimates and stops showing them 72 hours after publication. EGP planning remains available. Rates exclude bank and exchange fees.
+
+## Phase 27 hackathon rehearsal
+
+Run `python rehearse.py` with Python 3.12 and internet access before presenting.
+It checks the public PythonAnywhere deployment, both example trips, discovery,
+community, the guide assistant and the demo. It uses no login or AI credits.
+If the route totals change, review the data before updating the pitch.
+
+Build the offline kit from the committed version with
+`git archive --format=zip -o TripBuddy-offline.zip HEAD PITCH.md static/demo static/vendor/inter.woff2 static/vendor/inter-license.txt static/images/skyline.jpg`.
+Extract the ZIP, open `static/demo/index.html` and read `PITCH.md` for the script.
+The slides work without the server. Links to the live product need internet.
 
 ## Hackathon demo
 
