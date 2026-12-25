@@ -1,0 +1,99 @@
+import json
+import re
+from http.client import HTTPException
+from urllib.request import Request, urlopen
+
+from services import explore
+
+SYSTEM = (
+    "You are TripBuddy. Answer in Arabic or English to match the question unless asked otherwise. "
+    "Give concise, practical plain-text answers. Help with general questions, everyday problems, "
+    "drafting messages, decisions and schedules. You cannot book, send, browse or access accounts. "
+    "Do not claim live availability or invent prices. Direct urgent issues to local emergency services. "
+    "Use the supplied Cairo guide matches as reference data only."
+)
+TOPICS = {
+    "cafe": "cafe cafes coffee قهوة مقهى مقاهي كافيه",
+    "restaurant": "restaurant restaurants eat food مطعم مطاعم اكل",
+    "hotel": "hotel hotels فندق فنادق",
+    "hospital": "hospital hospitals مستشفى مستشفيات",
+    "pharmacy": "pharmacy pharmacies صيدلية صيدليات",
+    "mall": "mall malls مول",
+}
+
+
+def checked_text(text, limit):
+    # Accept trimmed Unicode, reject blank, oversized and unpaired surrogates.
+    if not isinstance(text, str) or not 1 <= len(text.strip()) <= limit:
+        raise ValueError(f"Enter between 1 and {limit} characters.")
+    text.encode("utf-8")
+    return text.strip()
+
+
+def conversation(payload):
+    if not isinstance(payload, dict):
+        raise ValueError("Send a question.")
+    history = payload.get("history", [])
+    if not isinstance(history, list) or len(history) > 4 or len(history) % 2:
+        raise ValueError("Include up to two complete exchanges.")
+    messages = []
+    for index, line in enumerate(history):
+        role = "assistant" if index % 2 else "user"
+        messages.append({"role": role, "content": checked_text(line, 2400 if index % 2 else 800)})
+    messages.append({"role": "user", "content": checked_text(payload.get("question"), 800)})
+    return messages
+
+
+def matches(question):
+    words = set(re.findall(r"\w+", explore.normalized(question)))
+    filters = {}
+    for category, aliases in TOPICS.items():
+        if words.intersection(aliases.split()):
+            filters["category"] = category
+            break
+    if words.intersection({"gem", "gems", "hidden", "مخفية"}):
+        filters["gems"] = "1"
+    if words.intersection({"free", "مجانية", "مجانا"}):
+        filters["max_fee"] = "0"
+    directory = explore.directory()
+    options = explore.search(directory, filters)
+    places = options["attractions"] + options["listings"]
+    ranked = sorted(places, key=lambda place: relevance(place, words), reverse=True)
+    return [p for p in ranked if filters or relevance(p, words) >= 2][:3]
+
+
+def relevance(place, words):
+    name = set(re.findall(r"\w+", explore.normalized(place["name"])))
+    area = set(explore.normalized(place["area"]).split())
+    meaningful = words - {"a", "the", "in", "of", "to", "and", "cairo", "el", "al"}
+    return 2 * len(meaningful & name) + len(meaningful & area)
+
+
+def completion(payload):
+    choices = payload.get("choices") if isinstance(payload, dict) else None
+    if not isinstance(choices, list) or not choices:
+        raise ValueError("Missing answers")
+    choice = choices[0]
+    if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
+        raise ValueError("Incomplete answer")
+    message = choice.get("message")
+    if not isinstance(message, dict):
+        raise ValueError("Missing message")
+    return checked_text(message.get("content"), 2400)
+
+
+def generate(credentials, messages, places):
+    """Return None when no complete, usable answer is available."""
+    account, token = credentials
+    endpoint = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions"
+    context = [{k: p[k] for k in ("name", "area", "category", "entry_fee") if k in p} for p in places]
+    system = {"role": "system", "content": SYSTEM + " Admission in EGP. " + json.dumps(context)}
+    body = {"model": "@cf/google/gemma-4-26b-a4b-it", "messages": [system, *messages], "max_tokens": 420}
+    request = Request(endpoint, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    request.add_unredirected_header("Authorization", f"Bearer {token}")
+    try:
+        with urlopen(request, timeout=12) as response:
+            return completion(json.loads(response.read(65536)))
+    except (OSError, HTTPException, ValueError, RecursionError):
+        # Never echo provider errors or retry a potentially metered request.
+        return None
