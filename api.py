@@ -8,11 +8,27 @@ from services.planner import trip_plan
 api = Blueprint("api", __name__, url_prefix="/api")
 
 
+class GuideUnavailable(Exception):
+    """The guide cannot supply attractions for planning."""
+
+
 def guide_entries():
-    with closing(sqlite3.connect(current_app.config["DATABASE"])) as db:
-        db.row_factory = sqlite3.Row
-        rows = db.execute("SELECT * FROM attractions ORDER BY id")
-        return [dict(row, is_hidden_gem=bool(row["is_hidden_gem"])) for row in rows]
+    uri = current_app.config["DATABASE"].as_uri() + "?mode=ro"
+    try:
+        with closing(sqlite3.connect(uri, uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            rows = db.execute("""
+                SELECT id, name, category, description, latitude, longitude, entry_fee,
+                       duration_minutes, is_hidden_gem, image_url, opening_hours,
+                       visit_notes, source_url, coordinate_source, verified_at
+                FROM attractions ORDER BY id
+            """)
+            guide = [dict(row, is_hidden_gem=bool(row["is_hidden_gem"])) for row in rows]
+    except sqlite3.DatabaseError as error:
+        raise GuideUnavailable("Cannot read the attraction database") from error
+    if not guide:
+        raise GuideUnavailable("The attractions table is empty")
+    return guide
 
 
 @api.get("/attractions")
