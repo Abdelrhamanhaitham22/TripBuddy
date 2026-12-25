@@ -309,6 +309,7 @@ compareAI?.addEventListener("change", () => {
 });
 
 form.addEventListener("submit", generateTrip);
+if (form.hasAttribute("data-example")) form.requestSubmit();
 form.addEventListener("input", () => { alertBox.hidden = true; });
 document.querySelector("#edit").addEventListener("click", () => {
   window.clearTripMap?.();

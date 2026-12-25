@@ -12,9 +12,11 @@ PUBLIC = "/travelers/cairo_1"
 def test_preferences_survive_new_login_and_fill_planner(signed_in):
     assert post(signed_in, "/profile", **FIELDS).status_code == 303
     post(signed_in, "/logout")
-    assert 'value="1500"' in signed_in.get("/").text
+    assert 'value="1500"' in signed_in.get("/plan").text
     post(signed_in, "/login", **LOGIN)
-    home = signed_in.get("/")
+    example = signed_in.get("/plan?example=cairo")
+    assert 'value="1500"' in example.text and 'value="history" checked' in example.text
+    home = signed_in.get("/plan")
     assert home.cache_control.no_store
     assert "selected>Taxi</option>" in home.text
     assert home.text.count("selected>EUR</option>") == 2

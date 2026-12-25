@@ -17,7 +17,7 @@
     </div>
   </header>
   <form id="converter"></form>
-  <form id="planner" action="{{ url_for('api.plan') }}" method="post"
+  <form id="planner"{% if example %} data-example autocomplete="off"{% endif %} action="{{ url_for('api.plan') }}" method="post"
         {% if connected %}data-recommend="{{ url_for('assistant.recommend') }}" data-token="{{ csrf_token() }}"{% endif %}>
     <h2 tabindex="-1">{{ icon('route') }} Plan your trip</h2>
     <div class="fields">
@@ -36,7 +36,7 @@
       </label>
       <label>Trip extras <small>(optional)</small>
         <span class="field">{{ icon('coins') }}
-          <input type="number" name="extra_expenses" max="999999999" min="0" placeholder="Other costs"> EGP
+          <input type="number" name="extra_expenses" max="999999999" min="0" placeholder="Other costs"{% if example %} value="200"{% endif %}> EGP
         </span>
       </label>
     </div>

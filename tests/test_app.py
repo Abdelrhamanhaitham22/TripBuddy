@@ -19,14 +19,14 @@ class PageAssets(HTMLParser):
 def planner_assets(page):
     assets = PageAssets()
     assets.feed(page.get_data(as_text=True))
-    assets.urls.difference_update({"/", "/guide", "/assistant", "/community", "/login", "https://www.exchangerate-api.com"})
+    assets.urls.difference_update({"/", "/plan", "/guide", "/assistant", "/community", "/login", "https://www.exchangerate-api.com"})
     assert assets.urls
     return assets.urls
 
 
 def test_only_current_asset_urls_are_cached_long_term():
     client = app.test_client()
-    page = client.get("/")
+    page = client.get("/plan")
     assert page.cache_control.no_cache
     for url in planner_assets(page):
         with client.get(url) as current:
@@ -45,10 +45,21 @@ def test_only_current_asset_urls_are_cached_long_term():
 
 def test_development_assets_do_not_require_restart_after_edits():
     client = create_app(Development).test_client()
-    for url in planner_assets(client.get("/")):
+    for url in planner_assets(client.get("/plan")):
         with client.get(url) as response:
             assert response.cache_control.no_cache
             assert not response.cache_control.immutable
+
+
+def test_home_leads_to_planner_and_editable_example(client):
+    page = client.get("/").text
+    assert 'href="/" aria-current="page">Home' in page
+    assert 'href="/plan"' in page and 'href="/plan?example=cairo"' in page
+    assert 'id="planner"' not in page
+    planner = client.get("/plan").text
+    assert 'id="planner"' in planner and 'data-example' not in planner
+    example = client.get("/plan?example=cairo").text
+    assert 'data-example' in example and 'value="200"' in example
 
 
 def test_homepage():

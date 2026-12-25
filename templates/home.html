@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Discover Cairo at your pace{% endblock %}
+{% block assets %}
+  <meta name="description" content="Plan one to seven days in Cairo with TripBuddy. Build a mapped itinerary around your interests, time and budget, then explore nearby places.">
+  <link rel="stylesheet" href="{{ asset_url('css/home.css') }}">
+  <script defer src="{{ asset_url('js/home.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="welcome" id="content" tabindex="-1">
+  <header class="panorama">
+    <div class="wrap">
+      <div class="headline">
+        <div class="eyebrow">{{ icon('map-pin') }} Cairo, Egypt</div>
+        <h1>Discover Cairo<br><em>at your pace.</em></h1>
+        <p>Tell TripBuddy what you love, how much you want to spend and how long you have. Get a personal itinerary with a map and estimated costs.</p>
+        <div class="actions">
+          <a class="start" href="{{ url_for('planner') }}">Plan my trip {{ icon('arrow-right') }}</a>
+          <a class="learn" href="#how">How it works {{ icon('arrow-right') }}</a>
+        </div>
+      </div>
+      <div class="horizon"><span>30°02′ N &nbsp; 31°14′ E</span><i></i> Cairo skyline</div>
+    </div>
+  </header>
+
+  <section class="wrap walkthrough" id="how">
+    <div data-reveal>
+      <div class="eyebrow">How it works</div>
+      <h2>From an idea to an itinerary</h2>
+    </div>
+    <div class="stages">
+      {% for symbol, title, copy in [
+        ('wallet', 'Set your limits', 'Choose one to seven days, your hours each day and a total budget in EGP. Leave room for meals, stays and transport.'),
+        ('gem', 'Pick your interests', 'Choose history, shopping, architecture or a mix. Switch on hidden gems to give lesser-known stops priority.'),
+        ('route', 'Make it yours', 'Select Generate My Trip to see your stops on a map. Try another route or sign in to save, edit and share your itinerary.')
+      ] %}
+        <div data-reveal>
+          <div class="step">{{ icon(symbol) }}<span>0{{ loop.index }}</span></div>
+          <h3>{{ title }}</h3>
+          <p>{{ copy }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="sample">
+    <div class="wrap">
+      <div data-reveal>
+        <div class="eyebrow">A sample day</div>
+        <h2>Six hours in Cairo.<br><em>1,500 EGP.</em></h2>
+        <p>Follow a history and culture route through three landmarks. Allow 200 EGP for extras and you’ll have an estimated 310 EGP and 57 minutes left.</p>
+        <a class="start" href="{{ url_for('planner', example='cairo') }}">Try this itinerary {{ icon('arrow-right') }}</a>
+      </div>
+      <div class="ticket" data-reveal>
+        <div class="ticket-title">Cairo day trip {{ icon('send') }}</div>
+        {% for id, name in [(9, 'Gayer-Anderson Museum'), (2, 'Cairo Citadel'), (14, 'Museum of Islamic Art')] %}
+          <a href="{{ url_for('place', key=id) }}">
+            <img loading="lazy" width="72" height="54" src="{{ asset_url('images/cairo-' ~ id ~ '.svg') }}" alt="">
+            <span><small>Stop 0{{ loop.index }}</small>{{ name }}</span>{{ icon('arrow-right') }}
+          </a>
+        {% endfor %}
+        <div class="totals"><span>{{ icon('clock-3') }} 5 h 03 min</span><span>{{ icon('wallet') }} 1,190 EGP</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap explore">
+    <div data-reveal>
+      <div class="eyebrow">On the ground</div>
+      <h2>Explore beyond the route</h2>
+    </div>
+    {% for endpoint, symbol, title, copy in [
+      ('guide', 'landmark', 'Cairo guide', 'Browse sights, cafés and places to stay.'),
+      ('nearby', 'map-pin', 'Nearby places', 'Start from a landmark or use your location.'),
+      ('assistant.page', 'sparkles', 'Travel assistant', 'Find services or try Arabic–English translation with AI.'),
+      ('community.page', 'drama', 'Community', 'Read reviews, swap travel tips and ask questions.')
+    ] %}
+      <a data-reveal href="{{ url_for(endpoint) }}">{{ icon(symbol) }}<b>{{ title }}</b><span>{{ copy }}</span>{{ icon('arrow-right') }}</a>
+    {% endfor %}
+  </section>
+</main>
+<footer class="home-foot">
+  <div class="wrap">
+    <a class="brand" href="#content"><span>{{ icon('send') }}</span>TripBuddy</a>
+    <span>Built by ByteVoyagers for travelers in Cairo</span>
+    <a href="{{ url_for('demo') }}">Watch the demo</a>
+    <a href="#content">Back to top ↑</a>
+  </div>
+</footer>
+{% endblock %}

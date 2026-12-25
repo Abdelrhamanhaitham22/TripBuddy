@@ -15,7 +15,7 @@ def traveler(signed_in):
 
 
 def headers(client):
-    token = re.search(r'data-token="([^"]+)"', client.get("/").text)[1]
+    token = re.search(r'data-token="([^"]+)"', client.get("/plan").text)[1]
     return {"X-CSRFToken": token}
 
 
@@ -97,10 +97,10 @@ def test_detail_favorites_preserve_filters_and_sync_with_planner(traveler):
     link = "/places/1?q=museum"
     response = post(traveler, link, action="add")
     assert response.status_code == 303 and response.location == link
-    assert 'data-favorites="[1]"' in traveler.get("/").text
+    assert 'data-favorites="[1]"' in traveler.get("/plan").text
     assert "Remove favorite" in traveler.get(link).text
     post(traveler, link, action="remove")
-    assert 'data-favorites="[]"' in traveler.get("/").text
+    assert 'data-favorites="[]"' in traveler.get("/plan").text
 
 
 def test_directory_saves_are_private_and_retry_safe(traveler):

@@ -15,7 +15,7 @@ def test_guest_guide_lists_current_places_without_private_links(client):
 
 def test_signed_in_navigation_stays_available_across_sections(signed_in):
     seed(signed_in.application.config["DATABASE"])
-    paths = ("/", "/guide", "/assistant", "/community", "/profile", "/saved", "/settings")
+    paths = ("/", "/plan", "/guide", "/assistant", "/community", "/profile", "/saved", "/settings")
     for path in paths:
         page = signed_in.get(path)
         assert page.status_code == 200 and page.cache_control.no_store
@@ -43,4 +43,4 @@ def test_guide_links_every_listing_to_its_map_and_shows_gem_tips(client):
 def test_unavailable_guide_keeps_a_way_back_to_planner(client):
     page = client.get("/guide")
     assert page.status_code == 503 and "temporarily unavailable" in page.text
-    assert 'href="/"' in page.text
+    assert 'href="/plan"' in page.text

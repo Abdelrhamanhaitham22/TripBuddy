@@ -79,7 +79,7 @@ def test_choice_replays_a_verified_route_and_can_be_saved(signed_in, trip, recom
     trip["variation"] = 2
     original = signed_in.post("/api/plan", json=trip).json
     assert response.json == original | dict(selection="ai", variation=2, reason="فن")
-    token = re.search(r'data-token="([^"]+)"', signed_in.get("/").text)[1]
+    token = re.search(r'data-token="([^"]+)"', signed_in.get("/plan").text)[1]
     trip["stop_ids"] = [s["id"] for s in response.json["itinerary"]]
     assert signed_in.post("/api/trips", json=trip, headers={"X-CSRFToken": token}).status_code == 204
 

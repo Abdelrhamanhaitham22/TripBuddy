@@ -133,7 +133,7 @@ class InterestChoices(HTMLParser):
 
 def test_planner_offers_each_guide_category_once(client):
     choices = InterestChoices()
-    choices.feed(client.get("/").get_data(as_text=True))
+    choices.feed(client.get("/plan").get_data(as_text=True))
     categories = {place["category"] for place in client.get("/api/attractions").json}
     assert sorted(choices.categories) == sorted(categories)
 

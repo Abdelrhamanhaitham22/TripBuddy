@@ -17,7 +17,7 @@
 {% block content %}
 <main class="account" id="content" tabindex="-1">
   <section>
-    <a href="{{ url_for('home') }}">← Back to planner</a>
+    <a href="{{ url_for('planner') }}">← Back to planner</a>
     <h1 dir="auto">{{ title }}</h1>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     {% block account_body %}
