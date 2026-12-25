@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Cairo Citadel</title>
+  <rect width="160" height="120" fill="#daf3ee"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M29 90V34L35 21L41 34V90M49 90V58H111V90M49 58Q80 4 111 58M80 30V19M119 90V34L125 21L131 34V90"/>
+</svg>

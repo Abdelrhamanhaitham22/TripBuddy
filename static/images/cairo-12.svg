@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Mosque of Ibn Tulun</title>
+  <rect width="160" height="120" fill="#ffe4ce"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M44 90V69H116V90ZM55 69V51L105 40V60L55 69M64 48V34L96 26V42M75 30V19H86V28M72 90V82Q80 71 88 82V90"/>
+</svg>

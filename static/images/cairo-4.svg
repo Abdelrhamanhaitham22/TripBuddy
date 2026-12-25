@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Al-Azhar Park</title>
+  <rect width="160" height="120" fill="#fff2d5"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M80 90V46M80 73L64 57M80 60L93 48M54 74C18 68 43 30 61 36C67 6 104 12 105 38C134 34 140 79 106 75M36 90H124"/>
+</svg>
