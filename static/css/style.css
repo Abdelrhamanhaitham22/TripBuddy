@@ -15,7 +15,7 @@
   font: 15px/1.5 Inter, "Segoe UI", sans-serif;
 }
 body { margin: 0; display: grid; grid-template-columns: 46% 54%; }
-svg {
+svg:where(:has(> use)) {
   width: 21px;
   height: 21px;
   flex: none;
@@ -194,7 +194,7 @@ article {
   padding: 16px;
   font-size: 14px;
 }
-img { object-fit: cover; border-radius: 10px; }
+article img { object-fit: cover; border-radius: 10px; }
 article p, h3 { margin: 0; }
 strong { color: #a2470b; font-size: 12px; }
 strong svg { width: 15px; height: 15px; vertical-align: middle; }
@@ -230,11 +230,65 @@ details p { margin-top: 8px; }
   .gems small { font-size: 12px; }
   .fields, .choices { gap: 8px; }
   article { grid-template-columns: 54px 1fr; padding: 12px; }
-  img { width: 54px; height: 60px; }
+  article img { width: 54px; height: 60px; }
   h3 { font-size: 16px; }
 }
 @media (max-width: 360px) {
   .choices { grid-template-columns: repeat(2, 1fr); }
   legend small { display: block; margin: 0; }
   .fields .field svg { display: none; }
+}
+
+#map-panel {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+.map-bar, .map-bar b { display: flex; align-items: center; gap: 9px; }
+.map-bar { justify-content: space-between; padding: 10px 14px; }
+.map-bar svg { color: var(--teal); }
+#fit-route, .locate { font-size: 14px; min-height: 36px; }
+#fit-route { background: var(--mint); border-radius: 9px; padding: 0 10px; }
+#fit-route:hover, .locate:hover { text-decoration: underline; }
+.locate { grid-column: 1 / -1; justify-self: start; gap: 5px; }
+.locate svg { width: 17px; }
+#map { flex: 1; min-height: 310px; background: #e5efec; font-family: inherit; }
+#map:focus-visible { outline-offset: -3px; }
+#map-caption, #map-status { margin: 0; padding: 12px 14px; }
+#map-status { color: #804208; background: #fff8f0; }
+#map .stop-pin {
+  display: grid;
+  place-items: center;
+  border: 3px solid white;
+  color: white;
+  background: var(--teal);
+  font: 750 15px Inter, sans-serif;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #0c243f66;
+}
+#map .gem-pin { background: #bc4d0b; }
+#map .stop-pin:focus-visible { outline: 3px solid #12283a; }
+#map .leaflet-popup-content { font-size: 14px; line-height: 1.6; color: #075e59; }
+#map .leaflet-popup-content b { color: #12283a; }
+@media (min-width: 761px) {
+  body:has(#map-panel:not([hidden])) header { visibility: hidden; }
+  #map-panel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 46%;
+    margin: 0;
+    border-radius: 0;
+    z-index: 1;
+  }
+  #map { min-height: 0; }
+  .map-bar { padding: 18px 24px; }
+  .map-bar b { font-size: 20px; }
+  #map-caption { padding: 16px 24px; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  #map-panel { width: 42%; }
 }
