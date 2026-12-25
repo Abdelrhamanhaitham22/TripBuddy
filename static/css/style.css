@@ -343,6 +343,8 @@ details p { margin-top: 8px; }
 .saved-place, .save-actions { display: flex; gap: 14px; align-items: center; }
 .saved-place img { border-radius: 12px; }
 .saved-place button, .saved-trip button { font-size: 14px; color: #a32b0e; }
+.saved-trip { scroll-margin-top: var(--bar); }
+.account details.saved-trip button.share { color: var(--teal); }
 .saved-trip p { margin-top: 10px; }
 .save-actions { margin: 16px 0; justify-content: space-between; flex-wrap: wrap; }
 .save-actions a { color: var(--teal); font-size: 14px; font-weight: 600; }

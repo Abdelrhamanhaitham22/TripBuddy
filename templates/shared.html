@@ -1,0 +1,8 @@
+{% extends "account.html" %}
+{% block assets %}<meta name="referrer" content="no-referrer">{% endblock %}
+{% block account_body %}
+  <span class="kicker">Shared itinerary · Read only</span>
+  <p>{{ trip.total_minutes }} min · {{ trip.expenses.entry_fees }} EGP admission</p>
+  {% include "_trip_days.html" %}
+  <p class="note">Check opening hours and prices before visiting.</p>
+{% endblock %}

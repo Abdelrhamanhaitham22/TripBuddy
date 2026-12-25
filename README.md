@@ -47,6 +47,16 @@ The first feasible stop follows guide order. The optional hidden gem preference 
 
 ## Cairo guide
 
+### Phase 17 multi-day itineraries
+
+Set 1 to 7 days and hours per day. Budget and extras apply to the whole trip. The planner reserves starting visits, then fills each day with nearby attractions. It skips transfers between days. Unfilled days are free. Times do not enforce venue opening hours.
+
+Sign in before planning to save a route. Under **Saved**, expand a trip and select **Edit itinerary**. Choose each attraction once, assign days, and use row order within each day. Saving uses current guide prices and removes existing share links. Older trips start as one day with the original total minutes as their initial limit.
+
+**Create read-only link** lets anyone with the URL view stops, admission fees and timing. Keep the link private. **Stop sharing**, editing, removing the trip or deleting the account disables future access. Previously copied content cannot be recalled.
+
+Back up SQLite before deployment and run `python -m database.migrate` to add revision and sharing columns (schema 8). No new dependencies are required.
+
 ### Phase 16 nearby places
 
 From **Cairo guide**, open [Find nearby places](https://abdelrahman22.pythonanywhere.com/nearby). Pick a landmark or choose **Use my location** on HTTPS or localhost. TripBuddy uses a single browser reading in memory. Choose another starting point or clear the location to discard it. TripBuddy sends no device coordinates to its server. Results use straight-line distances across the Cairo directory, independent of previous search filters. Check the location accuracy before relying on small radii.

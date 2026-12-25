@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, make_response, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from api import preferences
@@ -21,6 +21,7 @@ def collection():
     places = [p for p in data["attractions"] + data["listings"] if p["id"] in ids]
     return render_template(
         "saved.html", title="Saved trips & places",
+        opened=request.args.get("open", type=int),
         trips=library.saved_trips(database(), current_user.user_id),
         places=sorted(places, key=lambda p: p["name"].casefold()),
     )
@@ -79,9 +80,33 @@ def edit_trip(trip_id):
         except ValueError as problem:
             error = str(problem)
         else:
-            return redirect(url_for(".collection"), 303)
+            return redirect(url_for(".collection", open=trip_id, _anchor=f"trip-{trip_id}"), 303)
     return render_template("edit_trip.html", title="Edit itinerary", error=error, guide=guide,
                            trip=trip, rows=editing.slots(trip, guide, request.form)), 400 if error else 200
+
+
+@saved.post(f"/saved/trips/{TRIP}/sharing")
+@login_required
+def sharing(trip_id):
+    action = request.form.get("action")
+    if action not in {"share", "revoke"}:
+        abort(400)
+    try:
+        revision = editing.number(request.form, "revision", 0, 2**63 - 1)
+        library.change_sharing(database(), current_user.user_id, trip_id, (action, revision))
+    except ValueError as error:
+        abort(400, str(error))
+    return redirect(url_for(".collection", open=trip_id, _anchor=f"trip-{trip_id}"), 303)
+
+
+@saved.get("/shared/<token>")
+def shared(token):
+    trip = library.shared_trip(database(), token)
+    if not trip:
+        abort(404)
+    response = make_response(render_template("shared.html", title="Cairo itinerary", trip=trip))
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 @saved.post(f"/saved/trips/{TRIP}/remove")

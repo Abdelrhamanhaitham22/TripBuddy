@@ -1,11 +1,26 @@
 {% extends "account.html" %}
 {% block account_body %}
-  <span class="kicker">Private · Only you</span>
+  <span class="kicker">Private unless shared</span>
   <h3>Day trips ({{ trips|length }})</h3>
   {% for trip in trips %}
-    <details class="saved-trip">
+    <details class="saved-trip" id="trip-{{ trip.id }}"{% if opened == trip.id %} open{% endif %}>
       <summary>{{ trip.itinerary[0].name }} · {{ trip.expenses.total }} EGP</summary>
       <p><a href="{{ url_for('.edit_trip', trip_id=trip.id) }}">Edit itinerary</a></p>
+      <form method="post" action="{{ url_for('.sharing', trip_id=trip.id) }}">
+        {{ token() }}
+        <input type="hidden" name="revision" value="{{ trip.revision }}">
+        {% if trip.share_token %}
+          {% set link = url_for('.shared', token=trip.share_token, _external=True) %}
+          <label>Anyone with this link can view the itinerary
+            <input type="text" readonly value="{{ link }}">
+          </label>
+          <a href="{{ link }}">View shared itinerary</a>
+          <button name="action" value="revoke">Stop sharing</button>
+        {% else %}
+          <p class="note">Anyone with the link can see stops, timing and admission fees. Your profile and budget stay private.</p>
+          <button class="share" name="action" value="share">Create read-only link</button>
+        {% endif %}
+      </form>
       <p>{{ trip.date }} UTC · {{ trip.total_minutes }} min</p>
       {% include "_trip_days.html" %}
       <p>Entry {{ trip.expenses.entry_fees }} · Extras {{ trip.expenses.extra_expenses }} · Remaining {{ trip.expenses.remaining }} EGP</p>

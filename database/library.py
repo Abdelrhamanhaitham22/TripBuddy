@@ -1,4 +1,5 @@
 import json
+from secrets import token_urlsafe
 
 from database import connection
 
@@ -37,9 +38,11 @@ def remove_favorite(path, owner, place):
 def saved_trips(path, owner):
     with connection(path, "ro") as db:
         rows = db.execute("""
-            SELECT id, saved_at, itinerary FROM saved_trips WHERE user_id=? ORDER BY id DESC
+            SELECT id, saved_at, itinerary, revision, share_token FROM saved_trips
+            WHERE user_id=? ORDER BY id DESC
         """, (owner,))
-        return [dict(id=key, date=date, **json.loads(plan)) for key, date, plan in rows]
+        return [dict(id=key, date=date, revision=revision, share_token=token, **json.loads(plan))
+                for key, date, plan, revision, token in rows]
 
 
 def owned_trip(path, owner, trip_id):
@@ -57,7 +60,7 @@ def update_trip(path, owner, trip_id, change):
     revision, plan = change
     with connection(path, "rw") as db:
         updated = db.execute("""
-            UPDATE saved_trips SET itinerary=?, revision=revision+1, saved_at=CURRENT_TIMESTAMP
+            UPDATE saved_trips SET itinerary=?, share_token=NULL, revision=revision+1, saved_at=CURRENT_TIMESTAMP
             WHERE id=? AND user_id=? AND revision=?
         """, (serialized(plan), trip_id, owner, revision))
         if not updated.rowcount:
@@ -76,6 +79,24 @@ def save_trip(path, owner, plan):
         if count >= TRIP_LIMIT:
             raise ValueError(f"Remove a trip before saving more than {TRIP_LIMIT}.")
         db.execute("INSERT INTO saved_trips(user_id, itinerary) VALUES (?, ?)", (owner, snapshot))
+
+
+def shared_trip(path, token):
+    with connection(path, "ro") as db:
+        row = db.execute("SELECT itinerary FROM saved_trips WHERE share_token=?", (token,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+
+def change_sharing(path, owner, trip_id, change):
+    action, revision = change
+    token = token_urlsafe(32) if action == "share" else None
+    with connection(path, "rw") as db:
+        updated = db.execute("""
+            UPDATE saved_trips SET share_token=?, revision=revision+1
+            WHERE id=? AND user_id=? AND revision=?
+        """, (token, trip_id, owner, revision))
+        if not updated.rowcount:
+            raise ValueError("Trip missing or changed. Reopen Saved and try again.")
 
 
 def delete_trip(path, owner, trip_id):

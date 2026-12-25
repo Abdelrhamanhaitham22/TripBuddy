@@ -165,9 +165,12 @@ def test_edit_reorders_days_reprices_and_rejects_stale_writes(saved_route):
     {"stop": ["1", "2", "999"]}, {"stop": ["", "", ""]}, {"day": ["1"]},
 ])
 def test_invalid_edit_preserves_the_original(saved_route, invalid):
-    original = saved_route.get("/saved").text.split("<summary>", 1)[1].split("<form", 1)[0]
+    path = saved_route.application.config["DATABASE"]
+    with connection(path, "ro") as db:
+        original = db.execute("SELECT itinerary FROM saved_trips").fetchone()
     assert post(saved_route, EDIT, **changes(**invalid)).status_code == 400
-    assert original in saved_route.get("/saved").text
+    with connection(path, "ro") as db:
+        assert db.execute("SELECT itinerary FROM saved_trips").fetchone() == original
 
 
 def test_editor_rejects_another_traveler(saved_route):
@@ -177,3 +180,40 @@ def test_editor_rejects_another_traveler(saved_route):
     post(saved_route, "/login", **other)
     assert saved_route.get(EDIT).status_code == 404
     assert saved_route.post(EDIT, headers=headers(saved_route), data=changes()).status_code == 404
+    assert sharing(saved_route, "share", 0).status_code == 400
+
+
+def sharing(client, action, revision):
+    return client.post("/saved/trips/1/sharing", headers=headers(client),
+                       data=dict(action=action, revision=revision))
+
+
+def share_link(client):
+    assert sharing(client, "share", 0).status_code == 303
+    return re.search(r'href="[^"]*(/shared/[^"]+)"', client.get("/saved").text)[1]
+
+
+def test_guest_link_exposes_only_visits_and_can_be_revoked(saved_route):
+    guest = saved_route.application.test_client()
+    assert "/shared/" not in saved_route.get("/saved").text
+    link = share_link(saved_route)
+    page = guest.get(link)
+    assert page.status_code == 200 and page.cache_control.no_store
+    assert "Day 1" in page.text and "min transfer" in page.text
+    assert LOGIN["username"] not in page.text and "Remaining" not in page.text
+    assert "Edit itinerary" not in page.text and "Remove trip" not in page.text
+    assert sharing(saved_route, "revoke", 1).status_code == 303
+    assert guest.get(link).status_code == 404
+    assert sharing(saved_route, "share", 0).status_code == 400
+
+
+@pytest.mark.parametrize("action", ["edit", "remove", "delete account"])
+def test_changes_invalidate_links(saved_route, action):
+    link = share_link(saved_route)
+    if action == "edit":
+        assert post(saved_route, EDIT, **changes(revision=1)).status_code == 303
+    elif action == "remove":
+        assert saved_route.post("/saved/trips/1/remove", headers=headers(saved_route)).status_code == 303
+    else:
+        post(saved_route, "/settings", current_password=PASSWORD, action="delete", confirm_delete=LOGIN["username"])
+    assert saved_route.get(link).status_code == 404
