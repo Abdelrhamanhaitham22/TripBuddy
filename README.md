@@ -17,6 +17,10 @@ Open http://127.0.0.1:5000/ and check http://127.0.0.1:5000/health for a 200 res
 
 ## PythonAnywhere preview
 
+[Public homepage](https://abdelrahman22.pythonanywhere.com/) · [Health check](https://abdelrahman22.pythonanywhere.com/health)
+
+Renew the free app monthly from the Web dashboard. The following steps describe the initial deployment.
+
 Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `Compress-Archive -Path app.py,config.py,templates,static,requirements.txt -DestinationPath dist/tripbuddy.zip -Force` after creating the dist directory.
 
 In the hosting Bash console run
@@ -24,11 +28,11 @@ In the hosting Bash console run
 ```bash
 cd ~/tripbuddy
 unzip tripbuddy.zip
-python3.12 -m venv ~/.virtualenvs/tripbuddy
-~/.virtualenvs/tripbuddy/bin/python -m pip install -r requirements.txt
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-Create a manually configured web app with the matching Python version. Set the virtualenv to /home/USERNAME/.virtualenvs/tripbuddy and replace the WSGI file contents with the following, substituting the account username.
+Create a manually configured web app with the matching Python version. Set the virtualenv to /home/USERNAME/tripbuddy/.venv and replace the WSGI file contents with the following, substituting the account username.
 
 ```python
 import sys
