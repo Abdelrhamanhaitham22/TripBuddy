@@ -48,6 +48,7 @@ def test_public_guide_exposes_only_flagged_places_as_gems(client):
     {"extra_expenses": -1}, {"extra_expenses": 201}, {"include_hidden_gems": "false"},
     {"interests": []}, {"interests": "culture"}, {"interests": [{}]},
     {"interests": ["nature", "unknown"]},
+    {"variation": True}, {"variation": -1}, {"variation": 0.5},
 ])
 def test_invalid_trip_returns_actionable_error(client, payload):
     if isinstance(payload, dict) and payload:
@@ -74,6 +75,19 @@ def test_zero_budget_still_allows_free_gem(client):
     }).json
     assert [stop["id"] for stop in trip["itinerary"]] == [12]
     assert trip["expenses"]["total"] == 0
+    assert trip["starting_options"] == 1
+
+
+@pytest.mark.parametrize(("variation", "first"), [(0, 9), (1, 5), (2, 9)])
+def test_routes_cycle_through_affordable_starts_with_gems_first(client, variation, first):
+    trip = client.post("/api/plan", json={
+        "budget": 130, "extra_expenses": 30, "available_hours": 1,
+        "interests": ["history", "culture"], "include_hidden_gems": True,
+        "variation": variation,
+    }).json
+    assert trip["starting_options"] == 2
+    assert [stop["id"] for stop in trip["itinerary"]] == [first]
+    assert trip["travel_minutes"] == 0
 
 
 @pytest.mark.parametrize(("minutes", "budget", "ids"), [

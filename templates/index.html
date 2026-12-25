@@ -54,14 +54,29 @@
     <noscript>Enable JavaScript to generate your itinerary.</noscript>
   </form>
   <section id="results" hidden>
-    <button id="edit">{{ icon('arrow-left') }} Edit trip</button>
+    <div class="trip-actions">
+      <button id="edit">{{ icon('arrow-left') }} Edit trip</button>
+      <button id="another">Try another route</button>
+    </div>
+    <p id="route-error" role="alert" hidden></p>
     <h2 tabindex="-1">Your Cairo itinerary</h2>
-    <p id="summary"></p>
+    <p id="summary" role="status"></p>
+    <div class="usage">
+      <div>
+        <label for="time-used">Time</label><b id="time-left"></b>
+        <progress id="time-used"></progress>
+        <small id="timing"></small>
+      </div>
+      <div>
+        <label for="budget-used">Budget</label><b id="left"></b>
+        <progress id="budget-used"></progress>
+        <small id="spending"></small>
+      </div>
+    </div>
     <dl>
       <div><dt>Entry fees</dt><dd id="fees"></dd></div>
       <div><dt>Extras</dt><dd id="extras"></dd></div>
-      <div><dt>Total</dt><dd id="total"></dd></div>
-      <div><dt>Left</dt><dd id="left"></dd></div>
+      <div><dt>Total estimate</dt><dd id="total"></dd></div>
     </dl>
     <aside id="map-panel" aria-label="Trip map" hidden>
       <div class="map-bar">
