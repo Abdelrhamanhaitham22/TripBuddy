@@ -21,7 +21,7 @@ def guide_entries():
                 SELECT id, name, category, description, latitude, longitude, entry_fee,
                        duration_minutes, is_hidden_gem, image_url, opening_hours,
                        visit_notes, source_url, coordinate_source, verified_at
-                FROM attractions ORDER BY id
+                FROM active_attractions ORDER BY id
             """)
             guide = [dict(row, is_hidden_gem=bool(row["is_hidden_gem"])) for row in rows]
     except sqlite3.DatabaseError as error:

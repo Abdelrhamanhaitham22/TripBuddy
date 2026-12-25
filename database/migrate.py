@@ -14,7 +14,16 @@ def initial_schema(db):
         raise ValueError("Unrecognized legacy attractions schema")
 
 
-MIGRATIONS = (initial_schema,)
+def guide_visibility(db):
+    db.execute("""CREATE TABLE inactive_attractions (
+        attraction_id INTEGER PRIMARY KEY REFERENCES attractions(id)
+    ) STRICT""")
+    db.execute("""CREATE VIEW active_attractions AS
+        SELECT * FROM attractions
+        WHERE id NOT IN (SELECT attraction_id FROM inactive_attractions)""")
+
+
+MIGRATIONS = (initial_schema, guide_visibility)
 
 
 def migrate(path=DATABASE):

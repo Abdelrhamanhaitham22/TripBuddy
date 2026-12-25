@@ -47,7 +47,7 @@ The first feasible stop follows guide order. The optional hidden gem preference 
 
 ## Cairo guide
 
-Run `python -m database.seed` from the project root using the project environment on Python 3.12 with SQLite 3.37 or newer. This replaces only the attractions table contents from `data/attractions.json` in a single transaction. Edit the JSON instead of editing the generated database directly. Flask exposes the absolute file path through its DATABASE setting.
+Run `python -m database.seed` from the project root using the project environment on Python 3.12 with SQLite 3.37 or newer. Edit `data/attractions.json` and assign permanent IDs. Never reuse an ID for another place. Refreshing updates rows in one transaction and hides omitted places from the public guide and planner while keeping references intact. Restore a place with its original ID to reactivate it. Flask exposes the absolute file path through its DATABASE setting.
 
 The 15 entries include four editorial hidden gems and four free visits. Prices estimate one international adult admission in whole EGP. Transport and shopping are extra. The park estimate uses the weekend rate. Al-Muizz covers the monument pass. The Citadel includes the mosque. Qasr El Nil Bridge is assumed free for pedestrians. Opening notes distinguish last admission from closing time. Check prices, prayer times, Ramadan schedules and closures again before the demo.
 
