@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 from auth import database
 from database import library, travelers
 from services.budget import RATES
+from services.currency import CURRENCIES
 from services.planner import DEFAULT_MODE, MODES
 
 profiles = Blueprint("profiles", __name__)
@@ -15,7 +16,7 @@ OPTIONS = {
     "avatar": ("🐫 Camel", "⛵ Sailboat", "🌴 Palm", "🦅 Eagle", "☀️ Sun"),
     "transport": MODES,
     "language": ("English", "Arabic"),
-    "currency": ("EGP", "USD", "EUR", "GBP", "SAR", "AED"),
+    "currency": CURRENCIES,
 }
 
 
