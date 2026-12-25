@@ -11,7 +11,7 @@ from auth import configure_auth
 from catalog import catalog
 from community import community
 from config import Development, Production
-from database import library
+from database import community as posts, library
 from database.guide import GuideUnavailable, cairo_directory, guide_entries
 from library import saved
 from services import explore
@@ -109,7 +109,7 @@ def create_app(config=Production):
         )
         return render_template(
             "place.html", place=item, data=data, favorite=favorite,
-            filters=explore.filter_options(request.args),
+            filters=explore.filter_options(request.args), ratings=posts.ratings(app.config["DATABASE"], key),
         )
 
     @app.get("/demo")

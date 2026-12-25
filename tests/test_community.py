@@ -54,3 +54,25 @@ def test_posting_limit_allows_removal_but_prevents_seventh_post(writer):
     remove = re.search('action="(/community/[0-9]+/remove)"', page)[1]
     assert writer.post(remove, data={"csrf_token": token}).status_code == 303
     assert "5" * 1200 not in writer.get("/community").text
+
+
+def test_editing_a_service_review_replaces_the_public_rating_and_text(writer):
+    key = "node/1241056159"
+    path = "/community?kind=review&place=" + key
+    assert "Write your review" in writer.get(path).text
+    for rating, text in [(1, "Long queue"), (5, "زيارة جميلة <b>")]:
+        response = post(writer, path, kind="review", place=key, rating=rating, body=text)
+        assert response.status_code == 303
+        assert "Edit your review" in writer.get(response.location).text
+    guest = writer.application.test_client()
+    page = guest.get(path).text
+    assert "زيارة جميلة &lt;b&gt;" in page and "Long queue" not in page
+    assert "5.0/5 · 1 review" in guest.get("/places/" + key).text
+    assert "No reviews yet" in guest.get("/places/1").text
+
+
+@pytest.mark.parametrize("place,rating", [("", "5"), ("1", "0"), ("1", "6"), ("1", "4.5")])
+def test_review_requires_a_place_and_whole_star_rating(writer, place, rating):
+    response = post(writer, "/community", kind="review", place=place, rating=rating, body="Invalid")
+    assert response.status_code == 400
+    assert "No posts here yet" in writer.get("/community").text
