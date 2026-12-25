@@ -1,4 +1,8 @@
 {% extends "account.html" %}
+{% import "_currency.html" as fx %}
+{% block assets %}
+  <script src="{{ asset_url('js/currency.js') }}" defer></script>
+{% endblock %}
 {% block account_body %}
   <span class="kicker">Private unless shared</span>
   <h3>Day trips ({{ trips|length }})</h3>
@@ -28,6 +32,7 @@
         <p>Food {{ trip.expenses.food }} / Lodging {{ trip.expenses.lodging }} / Transport {{ trip.expenses.transport }} EGP</p>
       {% endif %}
       <p>Entry {{ trip.expenses.entry_fees }} · Extras {{ trip.expenses.extra_expenses }} · Remaining {{ trip.expenses.remaining }} EGP</p>
+      {{ fx.comparison(currencies, currency, trip.expenses) }}
       <form method="post" action="{{ url_for('.forget_trip', trip_id=trip.id) }}">
         {{ token() }}<button>Remove trip</button>
       </form>
