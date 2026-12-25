@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>National Museum of Egyptian Civilization</title>
+  <rect width="160" height="120" fill="#ffe4ce"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M20 90H140M29 90V54H131V90M58 54L80 26L102 54M52 67H108V90H52ZM69 67V90M91 67V90"/>
+</svg>

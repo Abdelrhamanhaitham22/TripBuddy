@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Qasr El Nil Bridge</title>
+  <rect width="160" height="120" fill="#ffe4ce"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M14 56H146M14 65H146M38 65V82M122 65V82M38 56V27L80 56L122 27V56M17 90Q30 80 43 90T69 90T95 90T121 90T147 90"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Coptic Museum</title>
+  <rect width="160" height="120" fill="#fff2d5"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M32 90V40H128V90ZM32 40H128L80 23ZM67 90V70A13 13 0 0 1 93 70V90M47 55V72M113 55V72M80 20V10M75 14H85"/>
+</svg>

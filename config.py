@@ -1,5 +1,9 @@
+from database import DATABASE as GUIDE_DATABASE
+
+
 class Production:
     DEBUG = False
+    DATABASE = GUIDE_DATABASE
 
 
 class Development(Production):

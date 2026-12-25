@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Al-Muizz Street monuments</title>
+  <rect width="160" height="120" fill="#fff2d5"/>
+  <circle cx="110" cy="38" r="24" fill="#ffb464"/>
+  <path fill="none" stroke="#104946" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M41 91V49H119V91M59 91V74Q59 59 80 52Q101 59 101 74V91M41 49V30H119V49M54 30V19M80 30V19M106 30V19"/>
+</svg>
