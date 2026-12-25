@@ -1,5 +1,5 @@
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from app import app, create_app
 from config import Development
@@ -11,9 +11,9 @@ class PageAssets(HTMLParser):
         self.urls = set()
 
     def handle_starttag(self, tag, attrs):
-        if tag in {"script", "link", "use"}:
-            url = dict(attrs)["src" if tag == "script" else "href"]
-            self.urls.add(url.split("#")[0])
+        for name, link in attrs:
+            if name in {"href", "src"} and not link.startswith("#"):
+                self.urls.add(link.split("#")[0])
 
 
 def test_only_current_asset_urls_are_cached_long_term():
@@ -55,6 +55,23 @@ def test_homepage():
     assert page.status_code == 200
     assert b"TripBuddy" in page.data and b"Cairo" in page.data
     assert client.get("/static/css/style.css").mimetype == "text/css"
+
+
+def test_public_demo_has_portable_media_and_a_live_planner_link():
+    client = app.test_client()
+    page = client.get("/demo", follow_redirects=True)
+    assert page.status_code == 200
+    links = PageAssets()
+    links.feed(page.get_data(as_text=True))
+    assert "https://abdelrahman22.pythonanywhere.com/" in links.urls
+    assert {"qr.png", "walkthrough.mp4"} <= links.urls
+    for link in links.urls:
+        if urlsplit(link).scheme:
+            continue
+        assert not link.startswith("/")
+        with client.get(urljoin(page.request.path, link)) as resource:
+            assert resource.status_code == 200
+            assert resource.content_length > 0
 
 
 def test_settings():

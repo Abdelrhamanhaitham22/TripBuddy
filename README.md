@@ -1,6 +1,18 @@
 # TripBuddy
 
-ByteVoyagers' Cairo day planner. At [TripBuddy](https://abdelrahman22.pythonanywhere.com/), set a budget and available hours, reserve any extra expenses, choose interests and generate a trip. Edit trip keeps the previous choices. The planner requires JavaScript.
+TripBuddy helps tourists plan a day in Cairo around their budget, available time and interests. It generates suggested itineraries, displays attractions on an interactive map, estimates expenses and highlights hidden gems. Built by ByteVoyagers with Flask, SQLite, JavaScript and Leaflet.
+
+[Plan a trip](https://abdelrahman22.pythonanywhere.com/) · [Open the six-slide pitch](https://abdelrahman22.pythonanywhere.com/demo) · [Watch the 35-second walkthrough](static/demo/walkthrough.mp4) · [Presenter notes](PITCH.md) · [Download the QR code](static/demo/qr.png)
+
+![TripBuddy's three-stop Cairo itinerary with a numbered map, time and budget](static/demo/route.jpg)
+
+Set a budget and available hours, reserve extra expenses, choose interests and generate a trip. Edit trip keeps the previous choices. The planner requires JavaScript.
+
+## Hackathon demo
+
+Open `static/demo/index.html` from the extracted project for an offline presentation. Keep the folder structure intact. Use the arrow keys or on-screen controls. Each screenshot opens at full size. The captioned MP4 works offline too. Generating new routes requires the Flask app. The street map requires internet access.
+
+The screenshots and walkthrough show the December 2026 demo guide. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). If the guide changes, verify the example routes and update the screenshots and video together.
 
 Phase 4 includes an AI-generated illustrative Cairo skyline. Inter and Lucide icons are served locally with their licenses in `static/vendor`.
 
