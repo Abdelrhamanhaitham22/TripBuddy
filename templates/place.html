@@ -7,6 +7,10 @@
     {% if place.image_url %}<img src="{{ place.image_url }}" alt="" width="108" height="108">{% endif %}
     <div class="kicker">{{ place.category|capitalize }} · {{ place.area }}</div>
     <h1>{{ place.name }}</h1>
+    <p><a href="{{ url_for('community.page', kind='review', place=place.id) }}">
+      {% if ratings[1] %}★ {{ ratings[0] }}/5 · {{ ratings[1] }} {{ 'review' if ratings[1] == 1 else 'reviews' }}
+      {% else %}No reviews yet{% endif %} · View or write a review
+    </a></p>
     {% if place.is_hidden_gem %}<strong>{{ icon('gem') }} Hidden gem</strong>{% endif %}
     {% if place.entry_fee is defined %}
       <p>{{ place.description }}</p>

@@ -16,12 +16,26 @@
   <div class="kicker">{{ icon('map-pin') }} Cairo, Egypt</div>
   <h1>Community</h1>
   <p>Share a moment from your trip, a practical tip or a place worth visiting.</p>
-  {% if current_user.is_authenticated %}
+  {% if kind == 'review' and not place %}
+    <p class="composer">Choose a place below and press Filter to write or update a review.</p>
+  {% elif current_user.is_authenticated %}
     <details class="composer"{% if error %} open{% endif %}>
-      <summary>Write a post</summary>
-      <form method="post" action="{{ url_for('community.publish') }}">
+      <summary>{% if kind == 'review' %}{{ 'Edit' if review else 'Write' }} your review of {{ places[place].name }}{% else %}Write a post{% endif %}</summary>
+      <form method="post" action="{{ url_for('community.publish', kind=kind, place=place) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% if error %}<strong role="alert">{{ error }}</strong>{% endif %}
+        {% if kind == 'review' %}
+        <input type="hidden" name="kind" value="review">
+        <input type="hidden" name="place" value="{{ place }}">
+        <label>Rating
+          <select name="rating" required>
+            <option value="">Choose a rating</option>
+            {% for stars in range(5, 0, -1) %}
+              <option value="{{ stars }}"{% if request.form.get('rating', review.rating if review else 0)|int == stars %} selected{% endif %}>{{ '★' * stars }} · {{ stars }}/5</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% else %}
         <label>Topic
           <select name="kind">
             {% for key, label in kinds.items() %}
@@ -32,11 +46,12 @@
         <label>Place or service · Required for recommendations
           {{ place_field(request.form.get('place', place), "No specific place") }}
         </label>
-        <label>Your post · Up to 1,200 characters
-          <textarea required dir="auto" name="body" rows="5" maxlength="1200">{{ request.form.get('body', '') }}</textarea>
+        {% endif %}
+        <label>{{ 'Your review' if kind == 'review' else 'Your post' }} · Up to 1,200 characters
+          <textarea required dir="auto" name="body" rows="5" maxlength="1200">{{ request.form.get('body', review.body if review else '') }}</textarea>
         </label>
         <small>Anyone can see this post and your username @{{ current_user.username }}, even with a private profile. Leave out private details.</small>
-        <button class="primary">Publish publicly</button>
+        <button class="primary">{{ 'Update public review' if review else 'Publish publicly' }}</button>
       </form>
     </details>
   {% else %}
@@ -44,7 +59,7 @@
   {% endif %}
   <section aria-label="Community posts">
     <div class="topics">
-      {% for key, label in [('', 'All posts')] + kinds.items()|list %}
+      {% for key, label in [('', 'All posts')] + topics.items()|list %}
         <a href="{{ url_for('community.page', kind=key, place=place) }}"{% if key == kind %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </div>
@@ -56,7 +71,7 @@
     <small>These are travelers’ opinions. Check details before visiting.</small>
     {% for post in entries %}
       <div class="post">
-        <strong>{{ kinds[post.kind] }}</strong> · @{{ post.username }}
+        <strong>{{ topics[post.kind] }}{% if post.rating %} · {{ '★' * post.rating }} {{ post.rating }}/5{% endif %}</strong> · @{{ post.username }}
         <small>{{ post.created }} UTC</small>
         {% if post.place in places %}
           <a href="{{ url_for('place', key=post.place) }}">{{ icon('map-pin') }} {{ places[post.place].name }}</a>
