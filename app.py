@@ -56,7 +56,7 @@ def response_headers(response):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if response.mimetype == "text/html":
         private = request.blueprint in {"auth", "profiles", "saved", "assistant", "community"} or (
-            request.endpoint in {"home", "guide", "nearby", "place"} and current_user.is_authenticated
+            request.endpoint in {"home", "planner", "guide", "nearby", "place"} and current_user.is_authenticated
         )
         response.headers["Cache-Control"] = "no-store" if private else "no-cache"
         response.headers["Content-Security-Policy"] = (
@@ -83,13 +83,18 @@ def create_app(config=Production):
 
     @app.get("/")
     def home():
+        return render_template("home.html")
+
+    @app.get("/plan")
+    def planner():
         try:
             landmarks = guide_entries()
         except GuideUnavailable:
             # Keep the planner and currency converter accessible during guide outages.
             landmarks = []
-        return render_template("index.html", landmarks=landmarks, services=explore.SECTIONS,
-                               connected=bool(credentials()), **planner_defaults())
+        example = request.args.get("example") == "cairo"
+        return render_template("index.html", example=example, landmarks=landmarks, services=explore.SECTIONS,
+                               connected=bool(credentials()), **planner_defaults(example))
 
     @app.get("/guide")
     def guide():

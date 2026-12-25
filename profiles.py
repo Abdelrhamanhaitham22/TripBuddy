@@ -27,11 +27,11 @@ def currency_preferences(profile):
     return {"currencies": CURRENCIES, "currency": profile.get("currency", "EGP")}
 
 
-def planner_defaults():
+def planner_defaults(example):
     defaults = dict(categories=CATEGORIES, rates=RATES, modes=MODES, transport=DEFAULT_MODE)
     if not current_user.is_authenticated:
         return DEFAULTS | defaults | currency_preferences(DEFAULTS)
-    saved = travelers.profile(database(), current_user.user_id) or DEFAULTS
+    saved = DEFAULTS if example else travelers.profile(database(), current_user.user_id) or DEFAULTS
     favorites = library.favorite_ids(database(), current_user.user_id)
     return {
         **defaults,
