@@ -27,6 +27,7 @@
       {% set map_url = 'https://www.openstreetmap.org/' ~ place.id %}
     {% endif %}
     <p><a href="{{ map_url }}">{{ icon('map-pin') }} Open map</a> · {{ place.latitude }}, {{ place.longitude }}</p>
+    <p><a href="{{ url_for('community.page', place=place.id) }}">Community posts about this place</a></p>
     {% if current_user.is_authenticated %}
       <form method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

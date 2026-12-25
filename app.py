@@ -9,6 +9,7 @@ from api import api
 from assistant import assistant, credentials
 from auth import configure_auth
 from catalog import catalog
+from community import community
 from config import Development, Production
 from database import library
 from database.guide import GuideUnavailable, cairo_directory, guide_entries
@@ -54,7 +55,7 @@ def response_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if response.mimetype == "text/html":
-        private = request.blueprint in {"auth", "profiles", "saved", "assistant"} or (
+        private = request.blueprint in {"auth", "profiles", "saved", "assistant", "community"} or (
             request.endpoint in {"home", "guide", "nearby", "place"} and current_user.is_authenticated
         )
         response.headers["Cache-Control"] = "no-store" if private else "no-cache"
@@ -75,6 +76,7 @@ def create_app(config=Production):
     app.register_blueprint(catalog)
     app.register_blueprint(profiles)
     app.register_blueprint(saved)
+    app.register_blueprint(community)
     configure_auth(app)
     app.after_request(response_headers)
     configure_assets(app)
@@ -122,7 +124,7 @@ def create_app(config=Production):
     @app.errorhandler(GuideUnavailable)
     def unavailable_guide(error):
         app.logger.error("Guide unavailable: %s", error, exc_info=True)
-        if request.endpoint in {"guide", "nearby", "place"}:
+        if request.blueprint == "community" or request.endpoint in {"guide", "nearby", "place"}:
             return render_template("guide.html", unavailable=True), 503
         return {"error": "The Cairo guide is temporarily unavailable. Please try again shortly."}, 503
 
