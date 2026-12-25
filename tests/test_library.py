@@ -195,12 +195,15 @@ def share_link(client):
 
 def test_guest_link_exposes_only_visits_and_can_be_revoked(saved_route):
     guest = saved_route.application.test_client()
-    assert "/shared/" not in saved_route.get("/saved").text
+    private = saved_route.get("/saved").text
+    assert "/shared/" not in private
+    assert "data-expenses=" in private and "Compare costs in" in private
     link = share_link(saved_route)
     page = guest.get(link)
     assert page.status_code == 200 and page.cache_control.no_store
     assert "Day 1" in page.text and "min transfer" in page.text
     assert LOGIN["username"] not in page.text and "Remaining" not in page.text
+    assert "data-expenses=" not in page.text
     assert "Edit itinerary" not in page.text and "Remove trip" not in page.text
     assert sharing(saved_route, "revoke", 1).status_code == 303
     assert guest.get(link).status_code == 404

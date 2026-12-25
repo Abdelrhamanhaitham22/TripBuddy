@@ -3,7 +3,7 @@
 const form = document.querySelector("#planner");
 const results = document.querySelector("#results");
 const alertBox = form.querySelector("[role=alert]");
-const submitButton = form.querySelector("button");
+const submitButton = form.querySelector(":scope > button.primary");
 const another = document.querySelector("#another");
 const routeError = document.querySelector("#route-error");
 
@@ -188,6 +188,7 @@ function displayPlan(plan, trip) {
   displayUsage(plan);
   if (saveActions) tripControl(plan, trip);
   displayExpenses(plan.expenses);
+  compareExpenses(results.querySelector('.comparison'), plan.expenses);
   results.querySelector("ol").replaceChildren(...plan.itinerary.map((stop, i, stops) => stopCard(stop, i, stops, plan.transport)));
   showPanel(results);
   if (window.showTripMap && window.L) return showTripMap(plan.itinerary);

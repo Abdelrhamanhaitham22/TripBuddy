@@ -3,7 +3,8 @@ from flask_login import current_user, login_required
 
 from api import preferences
 from auth import database
-from database import library
+from database import library, travelers
+from profiles import currency_preferences
 from database.guide import guide_entries
 from services.budget import RATES
 from services import editing, explore
@@ -23,6 +24,7 @@ def collection():
     return render_template(
         "saved.html", title="Saved trips & places",
         opened=request.args.get("open", type=int),
+        **currency_preferences(travelers.profile(database(), current_user.user_id) or {}),
         trips=library.saved_trips(database(), current_user.user_id),
         places=sorted(places, key=lambda p: p["name"].casefold()),
     )

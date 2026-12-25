@@ -116,6 +116,14 @@ input::placeholder { font-size: 14px; font-weight: 420; color: #687882; }
   outline: 3px solid #60bcb6;
   outline-offset: 2px;
 }
+.converter .fields { align-items: end; margin-top: 14px; }
+.converter small, .comparison small { display: block; margin-top: 10px; }
+.converter .primary { height: 52px; }
+.comparison { margin: 16px 0; }
+.comparison label { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.comparison label select { width: auto; min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; color: inherit; background: white; }
+.comparison [role=status], #conversion-result { font-size: 14px; overflow-wrap: anywhere; }
+.comparison dl { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); }
 fieldset, legend { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend small { margin-left: 6px; }
 .choices { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
@@ -237,7 +245,7 @@ details p { margin-top: 8px; }
   #planner > :not(.primary, .gems) { grid-column: 1 / -1; }
   #planner .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .choices { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  #planner [role=alert] { grid-row: 5; }
+  #planner [role=alert] { grid-row: 6; }
   #results:has(#map-panel:not([hidden])) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

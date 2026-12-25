@@ -1,0 +1,19 @@
+{% macro options(codes, selected) %}
+  {% for code in codes %}
+    <option{% if code == selected %} selected{% endif %}>{{ code }}</option>
+  {% endfor %}
+{% endmacro %}
+
+{% macro credit() %}
+  <small>Estimates only. Fees may vary. <a href="https://www.exchangerate-api.com" rel="noreferrer" target="_blank">Rates By Exchange Rate API</a></small>
+{% endmacro %}
+
+{% macro comparison(codes, selected, expenses=none) %}
+  <div class="comparison"{% if expenses %} data-expenses='{{ expenses|tojson }}'{% endif %}>
+    <label>Compare costs in
+      <select>{{ options(codes, selected) }}</select>
+    </label>
+    <div role="status"></div>
+    {{ credit() }}
+  </div>
+{% endmacro %}

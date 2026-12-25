@@ -8,6 +8,12 @@ TripBuddy helps tourists plan a day in Cairo around their budget, available time
 
 Set a budget and available hours, reserve extra expenses, choose interests and generate a trip. Edit trip keeps the previous choices. The planner requires JavaScript.
 
+## Currency conversion
+
+Open **Currency converter** on the planner to convert between EGP, USD, EUR, GBP, SAR and AED. For EGP results within the planner limit, apply the displayed estimate rounded down to whole pounds. **Compare costs in** shows estimates alongside the original EGP amounts on generated and saved trips. Shared pages omit personal spending.
+
+TripBuddy sends only an EGP feed request to [ExchangeRate-API](https://www.exchangerate-api.com/docs/free). Each running worker caches rates in memory until the next daily update and waits at least an hour between attempts. After a missed update, the interface labels cached estimates and stops showing them 72 hours after publication. EGP planning remains available. Rates exclude bank and exchange fees.
+
 ## Hackathon demo
 
 Open `static/demo/index.html` from the extracted project for an offline presentation. Keep the folder structure intact. Use the arrow keys or on-screen controls. Each screenshot opens at full size. The captioned MP4 works offline too. Generating new routes requires the Flask app. The street map requires internet access.
@@ -146,7 +152,7 @@ For an upgrade, take a private backup before replacing files. Install the update
 
 ### Phase 12 profiles and private trips
 
-Sign in and open **Account → Profile & preferences**. Budget and interests prefill the planner. Transport, language and currency are stored preferences. Estimates still use EGP and the same transfer model. Profiles start private. Publishing exposes only the username, display name, avatar and bio at `/travelers/USERNAME`. Clear the publishing checkbox and save to unpublish.
+Sign in and open **Account → Profile & preferences**. Budget, interests and transport prefill the planner. Currency selects a comparison for generated and saved trips. Language is stored for later. Profiles start private. Publishing exposes only the username, display name, avatar and bio at `/travelers/USERNAME`. Clear the publishing checkbox and save to unpublish.
 
 Use **Save trip** on a generated route or **Add favorite** on a stop. Open **Account → Saved trips & places** to review or remove them. Each account can keep 50 distinct day trip snapshots with their original estimates. Favorites follow the current guide. Account deletion removes the profile and both collections.
 

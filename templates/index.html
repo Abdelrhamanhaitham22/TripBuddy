@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% import "_currency.html" as fx %}
 {% block assets %}
+  <script src="{{ asset_url('js/currency.js') }}" defer></script>
   <link rel="stylesheet" href="{{ asset_url('vendor/leaflet/leaflet.css') }}">
   <script src="{{ asset_url('vendor/leaflet/leaflet.js') }}" defer></script>
   <script src="{{ asset_url('js/map.js') }}" defer></script>
@@ -14,6 +16,7 @@
       <p>Build a trip around your time, budget and interests.</p>
     </div>
   </header>
+  <form id="converter"></form>
   <form id="planner" action="{{ url_for('api.plan') }}" method="post">
     <h2 tabindex="-1">{{ icon('route') }} Plan your trip</h2>
     <div class="fields">
@@ -47,6 +50,24 @@
           </label>
         {% endfor %}
       </div>
+    </details>
+    <details class="converter">
+      <summary>Currency converter</summary>
+      <div class="fields">
+        <label>Amount
+          <span class="field"><input form="converter" name="amount" type="number" min="0" max="999999999.99" step="0.01" value="100" required></span>
+        </label>
+        <label>From
+          <select form="converter" name="source">{{ fx.options(currencies, currency if currency != 'EGP' else 'USD') }}</select>
+        </label>
+        <label>To
+          <select form="converter" name="target">{{ fx.options(currencies, 'EGP') }}</select>
+        </label>
+        <button class="primary" form="converter" type="submit">Convert</button>
+      </div>
+      <p id="conversion-result" role="status"></p>
+      <button type="button" id="apply-budget" hidden></button>
+      {{ fx.credit() }}
     </details>
     <fieldset>
       <legend>What interests you? <small>Select one or more</small></legend>
@@ -104,6 +125,7 @@
         <div><dt>Extras</dt><dd id="extras"></dd></div>
         <div><dt>Total estimate</dt><dd id="total"></dd></div>
       </dl>
+      {{ fx.comparison(currencies, currency) }}
     </div>
     <aside id="map-panel" aria-label="Trip map" hidden>
       <div class="map-bar">

@@ -23,16 +23,20 @@ OPTIONS = {
 DEFAULTS = {"budget": 1500, "interests": ["history", "culture"]}
 
 
+def currency_preferences(profile):
+    return {"currencies": CURRENCIES, "currency": profile.get("currency", "EGP")}
+
+
 def planner_defaults():
+    defaults = dict(categories=CATEGORIES, rates=RATES, modes=MODES, transport=DEFAULT_MODE)
     if not current_user.is_authenticated:
-        return dict(DEFAULTS, categories=CATEGORIES, rates=RATES, modes=MODES, transport=DEFAULT_MODE)
+        return DEFAULTS | defaults | currency_preferences(DEFAULTS)
     saved = travelers.profile(database(), current_user.user_id) or DEFAULTS
     favorites = library.favorite_ids(database(), current_user.user_id)
     return {
-        "modes": MODES,
+        **defaults,
+        **currency_preferences(saved),
         "transport": saved.get("transport", DEFAULT_MODE),
-        "rates": RATES,
-        "categories": CATEGORIES,
         "favorite_ids": sorted(key for key in favorites if isinstance(key, int)),
         "budget": saved["budget"],
         "interests": saved["interests"],
