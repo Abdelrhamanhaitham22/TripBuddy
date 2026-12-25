@@ -1,9 +1,6 @@
 {% extends "account.html" %}
 {% block account_body %}
-  <div class="profile-links">
-    <span class="kicker">Private · Only you</span>
-    <a href="{{ url_for('auth.settings') }}">Account</a>
-  </div>
+  <span class="kicker">Private · Only you</span>
   <h3>Day trips ({{ trips|length }})</h3>
   {% for trip in trips %}
     <details class="saved-trip">

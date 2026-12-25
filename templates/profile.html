@@ -13,10 +13,7 @@
   <p>{{ traveler.avatar }} · @{{ traveler.username }}</p>
   <p dir="auto">{{ traveler.bio }}</p>
 {% else %}
-  <div class="profile-links">
-    <a href="{{ url_for('auth.settings') }}">Account</a>
-    <strong>@{{ current_user.username }}</strong>
-  </div>
+  <p class="kicker">@{{ current_user.username }}</p>
   {% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
   {% if fields.published and not error %}
     <a href="{{ url_for('.public', username=current_user.username) }}">View public profile</a>

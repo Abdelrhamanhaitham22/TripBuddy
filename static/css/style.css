@@ -7,6 +7,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 :root {
+  --bar: 72px;
   --teal: #0f766e;
   --muted: #61717d;
   --line: #d6dfe3;
@@ -14,7 +15,7 @@
   color: #12283a;
   font: 15px/1.5 Inter, "Segoe UI", sans-serif;
 }
-body { margin: 0; display: grid; grid-template-columns: 46% 54%; }
+body { margin: 0; background: #f5f8f7; }
 svg:where(:has(> use)) {
   width: 21px;
   height: 21px;
@@ -25,42 +26,52 @@ svg:where(:has(> use)) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-header {
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: var(--bar);
-  height: calc(100svh - var(--bar));
-  padding: 5.5vh 4.5vw;
-  color: white;
-  background:
-    linear-gradient(180deg, #012d3440, #00273075 40%, transparent 68%, #021f26ab),
-    url("../images/skyline.jpg") 75% center / cover #073e42;
-}
 .brand, .location, .kicker, .field, .gems, button {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.brand { font-size: 27px; font-weight: 780; letter-spacing: -1.2px; }
+.brand { color: #112f38; font-size: 24px; font-weight: 780; letter-spacing: -1.2px; }
 .brand span {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
+  color: white;
   background: #fa792e;
   border-radius: 50%;
 }
 .brand svg { transform: translate(-1px, 1px); stroke-width: 2.3; }
-.intro { margin-top: min(14vh, 10vw); }
-h1 { margin: 0; font: 500 min(5.85vw, 10vh)/1.01 Georgia, serif; letter-spacing: -.055em; }
-em { color: #ffb66e; }
-.intro p { font-size: clamp(16px, 1.37vw, 22px); max-width: 33ch; margin: 22px 0; line-height: 1.55; text-shadow: 0 1px 6px #16303099; }
-.location { margin-top: auto; font-size: 14px; font-weight: 550; }
+h1 { margin: 0; font: 500 clamp(44px, 5.4vw, 76px)/1.06 Georgia, serif; letter-spacing: -.055em; }
+em { color: #ffbe83; }
+.hero {
+  color: white;
+  padding: clamp(36px, 6vh, 80px) 0 clamp(90px, 13vh, 138px);
+  background: linear-gradient(90deg, #032a33ed, #06343f88 45%, #032a3308 80%),
+    url("../images/skyline.jpg") center 54% / cover #073e42;
+}
+.intro { width: min(88%, 1040px); margin: auto; }
+.intro p { font-size: clamp(15px, 1.3vw, 19px); margin: 14px 0 0; text-shadow: 0 1px 6px #16303099; }
+.location { text-transform: uppercase; letter-spacing: .16em; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
 .location svg { color: #ffb66e; }
-main { padding: clamp(32px, 6vh, 80px) 5vw; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
-form, section { width: min(100%, 540px); min-width: 0; scroll-margin: 30px; }
-form { display: grid; gap: clamp(18px, 2.9vh, 30px); }
+form, section { min-width: 0; scroll-margin: 20px; }
+form { display: grid; gap: 22px; }
+#planner, .account section, .trip-overview {
+  padding: clamp(22px, 3vw, 42px);
+  border: 1px solid #dce7e4;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 10px 36px #143d4610;
+}
+#planner { width: min(92%, 1100px); margin: -58px auto 48px; position: relative; }
+#planner h2 { display: flex; align-items: center; gap: 12px; font-size: 28px; }
+#planner h2 svg { width: 28px; height: 28px; color: var(--teal); }
+#results { width: min(92%, 1240px); margin: 28px auto 56px; }
+#results:not(:has(#map-panel:not([hidden]))) { max-width: 680px; }
+#content:has(#results:not([hidden])) .hero { display: none; }
+.stops article { background: white; }
+.account { width: min(92%, 560px); margin: clamp(24px, 5vh, 72px) auto; }
+.account h1 { font: 740 clamp(28px, 4vw, 36px)/1.16 Inter, sans-serif; letter-spacing: -.04em; }
 .kicker {
   font-size: 12px;
   font-weight: 750;
@@ -209,26 +220,31 @@ h3 { font-size: 18px; line-height: 1.3; margin: 4px 0; }
 .meta, summary { color: var(--teal); font-weight: 600; }
 .description, details { grid-column: 1 / -1; }
 details p { margin-top: 8px; }
-@media (max-width: 1000px) {
-  body { grid-template-columns: 42% 58%; }
-  main { padding-inline: 3vw; }
-  header { padding-inline: 3vw; }
+@media (min-width: 821px) {
+  #planner { grid-template-columns: 1.2fr 1fr; }
+  #planner > :not(.primary, .gems) { grid-column: 1 / -1; }
+  #planner .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .choices { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #planner [role=alert] { grid-row: 4; }
+  #results:has(#map-panel:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  .stops { grid-column: 1; }
 }
-@media (max-width: 760px) {
-  body { display: block; }
-  header { position: relative; height: 275px; padding: 22px 6vw; background-position: 60% 55%; }
-  header::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#00263199,transparent); }
-  header > * { position: relative; }
-  .brand { font-size: 21px; }
-  .brand span { width: 32px; height: 32px; }
-  .brand svg { width: 18px; }
-  .location { position: absolute; top: 28px; right: 6vw; font-size: 12px; gap: 5px; }
-  .location svg { width: 16px; }
-  .intro { margin-top: auto; }
-  h1 { font-size: 46px; }
-  .intro p { font-size: 14px; margin: 10px 0 0; }
-  main { padding: 30px 5vw; }
-  .kicker { display: none; }
+@media (max-width: 820px) {
+  #planner .fields label:last-child { grid-column: 1 / -1; }
+  #planner, #results { width: min(94%, 620px); }
+  #planner, .trip-overview, .account section { padding: 20px 16px; border-radius: 18px; }
+  #planner { margin-top: -32px; gap: 18px; }
+  #planner h2 { font-size: 24px; }
+  .hero { padding: 30px 0 64px; }
+  .intro p { max-width: 34ch; }
+  h1 { font-size: clamp(38px, 8.4vw, 54px); }
+  em { white-space: nowrap; }
+  .location { font-size: 11px; margin-bottom: 8px; }
   .field { padding-inline: 10px; gap: 7px; font-size: 12px; }
   .field svg { width: 18px; }
   .choice { font-size: 12px; }
@@ -280,38 +296,31 @@ details p { margin-top: 8px; }
 #map .stop-pin:focus-visible { outline: 3px solid #12283a; }
 #map .leaflet-popup-content { font-size: 14px; line-height: 1.6; color: #075e59; }
 #map .leaflet-popup-content b { color: #12283a; }
-@media (min-width: 761px) {
-  body:has(#map-panel:not([hidden])) header { visibility: hidden; }
+@media (min-width: 821px) {
   #map-panel {
-    position: fixed;
-    inset: var(--bar) auto 0 0;
-    width: 46%;
+    grid-area: 1 / 2 / 3 / 3;
+    position: sticky;
+    top: calc(var(--bar) + 20px);
+    height: max(340px, calc(100svh - var(--bar) - 40px));
     margin: 0;
-    border-radius: 0;
-    z-index: 1;
   }
   #map { min-height: 0; }
-  .map-bar { padding: 18px 24px; }
-  .map-bar b { font-size: 20px; }
-  #map-caption { padding: 16px 24px; }
-}
-@media (min-width: 761px) and (max-width: 1000px) {
-  #map-panel { width: 42%; }
+  .map-bar { padding: 16px 20px; }
+  .map-bar b { font-size: 18px; }
 }
 
-.planner-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .account a {
   color: var(--teal);
   font-size: 14px;
   font-weight: 650;
   text-underline-offset: 4px;
 }
-.account section, .account form { display: grid; gap: 18px; max-width: 420px; }
+.account section, .account form { display: grid; gap: 18px; }
 .account section { overflow-wrap: anywhere; }
 .account p { margin: 0; }
 .account label { display: grid; gap: 7px; }
 .account label.remember { display: flex; align-items: center; font-size: 14px; }
-.account input[type=checkbox] { accent-color: var(--teal); width: 18px; height: 18px; }
+.account input[type=checkbox] { flex: none; accent-color: var(--teal); width: 18px; height: 18px; }
 .account input:not([type=checkbox]), .account select, .account textarea {
   min-width: 0;
   width: 100%;
@@ -327,19 +336,9 @@ details p { margin-top: 8px; }
 .account details { padding-top: 18px; border-top: 1px solid var(--line); }
 .account details form { margin-top: 18px; }
 .account details:last-child :is(summary, button) { color: #a32b0e; }
-@media (max-width: 400px) {
-  .planner-title h2 { font-size: 8vw; }
-}
-@media (max-width: 760px) {
-  body:has(.account) header { display: none; }
-  body:has(.account) .intro { display: none; }
-}
-
-.profile-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .account .fields { margin-top: 12px; gap: 10px; }
 .account select, .account textarea { background: white; resize: vertical; }
 .account [role=status] { padding: 12px; background: var(--mint); border-radius: 10px; }
-.account input[type=checkbox] { flex: none; }
 .saved-place, .save-actions { display: flex; gap: 14px; align-items: center; }
 .saved-place img { border-radius: 12px; }
 .saved-place button, .saved-trip button { font-size: 14px; color: #a32b0e; }
@@ -356,13 +355,11 @@ details p { margin-top: 8px; }
 }
 .favorite[aria-pressed=true], #save-trip:disabled { background: var(--teal); color: white; }
 
-:root { --bar: 72px; }
 html { scroll-padding-top: var(--bar); }
 main:focus { outline: none; }
 .skip { position: fixed; z-index: 10; top: -100px; left: 12px; padding: 10px; background: white; }
 .skip:focus { top: 8px; }
 nav {
-  grid-column: 1 / -1;
   position: sticky;
   top: 0;
   z-index: 5;
@@ -372,14 +369,12 @@ nav {
 .nav-inner, .destinations, nav a { display: flex; align-items: center; }
 .nav-inner { height: var(--bar); width: min(92%, 1240px); margin: auto; justify-content: space-between; }
 nav a { color: #38505b; text-decoration: none; font-size: 14px; font-weight: 620; }
-nav .brand { color: #112f38; font-size: 24px; }
-.brand span { color: white; width: 36px; height: 36px; }
 .destinations { height: 100%; gap: clamp(18px, 3vw, 44px); }
 .destinations a { height: 100%; border-block: 3px solid transparent; }
 .destinations a[aria-current], .destinations a:hover { color: var(--teal); border-bottom-color: var(--teal); }
 .session a { justify-content: center; min-width: 94px; padding: 10px 18px; border-radius: 30px; color: white; background: var(--teal); }
 .session a:hover, .session a[aria-current] { background: #064d48; }
-.guide { grid-column: 1 / -1; width: min(92%, 1180px); margin: auto; padding-inline: 0; }
+.guide { width: min(92%, 1180px); margin: 40px auto; }
 .guide-heading { justify-self: start; margin-bottom: 18px; }
 .guide h1 { font-size: clamp(40px, 5vw, 64px); }
 .guide-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 20px; width: 100%; }

@@ -73,7 +73,7 @@ Run the pytest command above. Tests use temporary SQLite files for guide failure
 
 Repeat these browser checks after changes.
 
-1. At 1024 × 720, verify the Trip planner label clears the heading. At 360 px wide, check that the totals and map fit.
+1. At 1024 × 720, verify the navigation stays above the planner and the map sits beside the route. At 360 px wide, check that the totals and map fit.
 2. Clear all interests and submit with Enter. The alert should receive focus. Choose Nature only, keep the 1,500 EGP budget and enter 1,501 EGP in extras. Expect a budget warning.
 3. Set time to 1.5 hours and extras to 1,301 EGP. Expect no matches. Reduce extras to 1,300 EGP. Al-Azhar Park should fill both limits exactly with one pin and no route switcher.
 4. Reload with the defaults, add 200 EGP in extras and generate. Expect three pins, 310 EGP and 57 minutes left. Switch routes. Expect four pins, 350 EGP and 53 minutes left. Open the first stop on the map and confirm the popup matches its card.
@@ -121,6 +121,12 @@ Sign in and open **Account → Profile & preferences**. Budget and interests pre
 Use **Save trip** on a generated route or **Add favorite** on a stop. Open **Account → Saved trips & places** to review or remove them. Each account can keep 50 distinct day trip snapshots with their original estimates. Favorites follow the current guide. Account deletion removes the profile and both collections.
 
 Back up the database and application before upgrading. Keep the existing session key. Run `python -m database.migrate` to apply versions 4 and 5 before reloading. No new packages, keys or external services are required.
+
+### Phase 13 navigation and responsive layout
+
+**Plan a trip** opens the day planner. **Cairo guide** at `/guide` lists the active attractions, entry estimates, durations and visiting tips. Signed-in travelers can jump directly to **Saved**, **Profile** and **Account**. Use Tab to reveal the skip link. Choosing Plan a trip opens a fresh planner. Use Edit trip to keep your current choices.
+
+On wider screens, the map stays beside the route as you scroll. On phones it appears between the summary and the first stop. The offline pitch retains the Phase 9 screenshots and video. This release requires no database migration or additional dependency.
 
 ### Initial deployment
 
