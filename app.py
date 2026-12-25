@@ -11,6 +11,7 @@ from catalog import catalog
 from config import Development, Production
 from database.guide import GuideUnavailable, cairo_directory
 from library import saved
+from services import explore
 from profiles import planner_defaults, profiles
 
 
@@ -52,7 +53,7 @@ def response_headers(response):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if response.mimetype == "text/html":
         private = request.blueprint in {"auth", "profiles", "saved"} or (
-            request.endpoint in {"home", "guide"} and current_user.is_authenticated
+            request.endpoint in {"home", "guide", "place"} and current_user.is_authenticated
         )
         response.headers["Cache-Control"] = "no-store" if private else "no-cache"
         response.headers["Content-Security-Policy"] = (
@@ -81,7 +82,16 @@ def create_app(config=Production):
 
     @app.get("/guide")
     def guide():
-        return render_template("guide.html", **cairo_directory())
+        filters = explore.filter_options(request.args)
+        return render_template("guide.html", **explore.search(explore.directory(), filters))
+
+    @app.get("/places/<path:key>")
+    def place(key):
+        data = explore.directory()
+        return render_template(
+            "place.html", place=explore.find_place(data, key), data=data,
+            filters=explore.filter_options(request.args),
+        )
 
     @app.get("/demo")
     def demo():
@@ -95,8 +105,8 @@ def create_app(config=Production):
     @app.errorhandler(GuideUnavailable)
     def unavailable_guide(error):
         app.logger.error("Guide unavailable: %s", error, exc_info=True)
-        if request.endpoint == "guide":
-            return render_template("guide.html", attractions=[]), 503
+        if request.endpoint in {"guide", "place"}:
+            return render_template("guide.html", unavailable=True), 503
         return {"error": "The Cairo guide is temporarily unavailable. Please try again shortly."}, 503
 
     return app

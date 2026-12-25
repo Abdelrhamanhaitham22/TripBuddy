@@ -375,7 +375,41 @@ nav a { color: #38505b; text-decoration: none; font-size: 14px; font-weight: 620
 .session a { justify-content: center; min-width: 94px; padding: 10px 18px; border-radius: 30px; color: white; background: var(--teal); }
 .session a:hover, .session a[aria-current] { background: #064d48; }
 .guide { width: min(92%, 1180px); margin: 40px auto; }
-.guide-heading { justify-self: start; margin-bottom: 18px; }
+.guide-heading { margin-bottom: 18px; }
+.place-search {
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  align-items: end;
+  gap: 14px;
+  padding: 20px;
+  margin: 24px 0 8px;
+  background: white;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.place-search label { min-width: 0; font-size: 14px; }
+.place-search input:not([type=checkbox]), .place-search select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  background: white;
+  border: 1px solid #a6bbb9;
+  border-radius: 10px;
+  padding: 10px;
+  font: inherit;
+  font-weight: 450;
+  height: 46px;
+  color: inherit;
+}
+.place-search .only-gems, .place-search a { display: flex; align-items: center; min-height: 46px; gap: 6px; }
+.only-gems input { width: 18px; height: 18px; accent-color: var(--teal); }
+.search-actions { display: flex; align-items: center; gap: 16px; }
+.place-search .primary { padding: 12px; flex: 1; }
+.listings .details-link { display: inline-block; padding-block: 8px; text-decoration: underline; font-size: 14px; }
+.guide.detail { max-width: 780px; overflow-wrap: anywhere; }
+.detail section { background: white; margin: 20px 0; border-radius: 20px; padding: clamp(16px, 4vw, 40px); }
+.detail img { border-radius: 16px; margin-bottom: 16px; }
+.detail h1 { margin-bottom: 16px; }
+.detail a svg { vertical-align: middle; }
 .guide h1 { font-size: clamp(40px, 5vw, 64px); }
 .guide-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 20px; width: 100%; }
 .place { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: white; }

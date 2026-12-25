@@ -1,0 +1,30 @@
+<form class="place-search" role="search" action="{{ url_for('guide') }}">
+  <label>Search Cairo
+    <input type="search" name="q" placeholder="Name, area or keyword" value="{{ filters.q }}" maxlength="100">
+  </label>
+  <label>Category
+    <select name="category">
+      <option value="">All categories</option>
+      {% for key in categories %}
+        <option value="{{ key }}"{% if filters.category == key %} selected{% endif %}>{{ labels.get(key, key|capitalize) }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Area
+    <select name="area">
+      <option value="">All areas</option>
+      {% for area in areas %}
+        <option{% if filters.area == area %} selected{% endif %}>{{ area }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Max admission (EGP)
+    <input type="number" name="max_fee" min="0" max="999999999" value="{{ filters.max_fee }}" placeholder="Any · 0 for free">
+  </label>
+  <label class="only-gems"><input type="checkbox" name="gems" value="1"{% if filters.gems %} checked{% endif %}> Hidden gems only</label>
+  <div class="search-actions">
+    <button class="primary">Search</button>
+    <a href="{{ url_for('guide') }}">Reset</a>
+  </div>
+</form>
+<small>Setting an admission limit shows only places with known entry fees.</small>
