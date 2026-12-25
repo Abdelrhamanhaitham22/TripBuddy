@@ -41,12 +41,15 @@ def test_account_posts_reject_missing_token(client, path):
 
 
 def test_remember_cookie_restores_login_until_explicit_logout(client, registered):
+    assert 'href="/login"' in client.get("/").text
+    assert client.get("/login").cache_control.no_store
     assert client.get("/settings").status_code == 302
     response = post(client, "/login", **LOGIN, remember="on")
     assert response.status_code == 303
     cookie = client.get_cookie("remember_token")
     assert cookie.secure and cookie.http_only and cookie.same_site == "Lax"
     client.delete_cookie("session")
+    assert 'href="/settings"' in client.get("/").text
     settings = client.get("/settings")
     assert "Cairo_1" in settings.text and "· user" in settings.text
     assert post(client, "/logout").status_code == 303
