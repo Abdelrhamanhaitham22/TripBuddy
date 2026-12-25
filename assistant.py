@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from flask import Blueprint, current_app, request, url_for
+from flask import Blueprint, current_app, render_template, request, url_for
 
 from database.limits import reserve_attempt
 from services.assistant import conversation, generate, matches
@@ -43,6 +43,11 @@ def answer(messages, places):
         return "limited", fallback
     reply = generate(access, messages, places)
     return ("ai", reply) if reply else ("unavailable", fallback)
+
+
+@assistant.get("/assistant")
+def page():
+    return render_template("assistant.html", connected=bool(credentials()))
 
 
 @assistant.post("/api/assistant")
