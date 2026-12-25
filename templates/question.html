@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_remove_post.html" import remove_post with context %}
+{% block title %}Community question{% endblock %}
+{% block assets %}
+  <link rel="stylesheet" href="{{ asset_url('css/community.css') }}">
+{% endblock %}
+{% block content %}
+<main class="community" id="content" tabindex="-1">
+  <a href="{{ url_for('community.page', kind='question') }}">← All questions</a>
+  <h1>Community question</h1>
+  <div class="post">
+    <strong>@{{ question.username }}</strong>
+    <small>{{ question.created }} UTC</small>
+    {% if place %}<a href="{{ url_for('place', key=place.id) }}">{{ place.name }}</a>{% endif %}
+    <p dir="auto">{{ question.body }}</p>
+    {{ remove_post(question, 'question') }}
+  </div>
+  {% if current_user.is_authenticated %}
+    <form class="composer" method="post" action="{{ url_for('community.reply', number=question.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if error %}<strong role="alert">{{ error }}</strong>{% endif %}
+      <label>Your answer · Up to 1,200 characters
+        <textarea name="body" dir="auto" rows="4" required maxlength="1200">{{ request.form.get('body', '') }}</textarea>
+      </label>
+      <small>Anyone can see your answer and username @{{ current_user.username }}. Leave out private details.</small>
+      <button class="primary">Publish answer</button>
+    </form>
+  {% else %}
+    <p class="composer"><a href="{{ url_for('auth.login') }}">Sign in</a> to answer.</p>
+  {% endif %}
+  <h2>Answers</h2>
+  {% for reply in replies %}
+    <div class="post">
+      <strong>@{{ reply.username }}</strong>
+      <small>{{ reply.created }} UTC</small>
+      <p dir="auto">{{ reply.body }}</p>
+      {{ remove_post(reply, 'answer') }}
+    </div>
+  {% else %}
+    <p>No answers on this page yet.</p>
+  {% endfor %}
+  {% if cursor %}<a href="{{ url_for('community.thread', number=question.id, before=cursor) }}">Older answers →</a>{% endif %}
+</main>
+{% endblock %}

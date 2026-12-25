@@ -142,6 +142,19 @@ The current planner runs independently of these services. On December 25, 2026, 
 - [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
 
+### Phase 25 reviews and questions
+
+Back up SQLite and run `python -m database.migrate` to upgrade to version 10.
+Open a place to see its average rating and review count. Follow the review link
+to read or write a review. Each account has one editable review per place, with
+a 1–5 star rating and text. Updates replace the previous rating in the average.
+
+In Community select Question to ask about a place or start a general discussion.
+Open a question to read and publish answers. Reviews, questions and answers are
+public with usernames and share the posting limits below. Authors and admins can
+remove entries. Removing a question also removes its answers, including when
+the question author's account is deleted.
+
 ### Phase 24 community
 
 Run `python -m database.migrate` after backing up the database. Version 9 adds public posts.
