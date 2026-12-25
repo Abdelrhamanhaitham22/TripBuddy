@@ -6,6 +6,7 @@
     <div class="kicker">{{ icon('map-pin') }} Cairo, Egypt</div>
     <h1>Cairo guide</h1>
     {% if not unavailable %}
+      <p><a href="{{ url_for('nearby') }}">Find nearby places</a></p>
       {% include "_search.html" %}
       {% set all_places = attractions + listings %}
       {% set gems = all_places|selectattr('is_hidden_gem')|list|length %}

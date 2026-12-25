@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Nearby places in Cairo{% endblock %}
+{% block assets %}
+  <script defer src="{{ asset_url('js/distance.js') }}"></script>
+  <script defer src="{{ asset_url('js/nearby.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="guide" id="content" tabindex="-1">
+  <p><a href="{{ url_for('guide') }}">← Cairo guide</a></p>
+  <h1>Nearby places</h1>
+  <p>Explore Cairo from a landmark or use your location once. TripBuddy keeps your coordinates in this page only.</p>
+  <noscript>Enable JavaScript for distances or browse the Cairo guide above.</noscript>
+  <div id="nearby-controls" class="place-search" hidden>
+    <button class="primary" id="locate">{{ icon('map-pin') }} Use my location</button>
+    <label>Starting point
+      <select id="origin" autocomplete="off">
+        <option value="" disabled>My location</option>
+        {% for place in (attractions + listings)|sort(attribute='name') %}
+          <option value="{{ url_for('place', key=place.id) }}" data-category="{{ place.category }}"
+                  data-latitude="{{ place.latitude }}" data-longitude="{{ place.longitude }}"
+                  data-area="{{ place.area }}"{% if place.id == attractions[0].id %} selected{% endif %}>{{ place.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Category
+      <select id="kind">
+        <option value="">All categories</option>
+        {% for key in categories %}
+          <option value="{{ key }}">{{ labels.get(key, key|capitalize) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Within
+      <select id="radius">
+        {% for km in [0.5, 1, 2, 5, 10, 25, 50] %}
+          <option value="{{ km }}"{% if km == 2 %} selected{% endif %}>{{ km }} km</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <p role="status" id="location-status"></p>
+  <small>Straight-line estimates, nearest first. Verify hours and services directly. Listings do not confirm emergency care.</small>
+  <p><small>Map listings · <a href="https://www.openstreetmap.org/copyright">{{ attribution }}</a>
+    · <a href="{{ license }}">ODbL</a> · {{ extract_date }}</small></p>
+  <h2 aria-live="polite" id="count"></h2>
+  <div class="guide-list listings" id="matches"></div>
+</main>
+{% endblock %}

@@ -54,7 +54,7 @@ def response_headers(response):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if response.mimetype == "text/html":
         private = request.blueprint in {"auth", "profiles", "saved"} or (
-            request.endpoint in {"home", "guide", "place"} and current_user.is_authenticated
+            request.endpoint in {"home", "guide", "nearby", "place"} and current_user.is_authenticated
         )
         response.headers["Cache-Control"] = "no-store" if private else "no-cache"
         response.headers["Content-Security-Policy"] = (
@@ -86,6 +86,10 @@ def create_app(config=Production):
         filters = explore.filter_options(request.args)
         return render_template("guide.html", **explore.search(explore.directory(), filters))
 
+    @app.get("/nearby")
+    def nearby():
+        return render_template("nearby.html", **explore.search(explore.directory(), {}))
+
     @app.get("/places/<path:key>")
     def place(key):
         data = explore.directory()
@@ -110,7 +114,7 @@ def create_app(config=Production):
     @app.errorhandler(GuideUnavailable)
     def unavailable_guide(error):
         app.logger.error("Guide unavailable: %s", error, exc_info=True)
-        if request.endpoint in {"guide", "place"}:
+        if request.endpoint in {"guide", "nearby", "place"}:
             return render_template("guide.html", unavailable=True), 503
         return {"error": "The Cairo guide is temporarily unavailable. Please try again shortly."}, 503
 
