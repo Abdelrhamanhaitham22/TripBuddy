@@ -2,9 +2,11 @@
 
 TripBuddy helps tourists plan one to seven days in Cairo around their budget, available time and interests. It generates suggested itineraries, displays attractions on an interactive map, estimates expenses and highlights hidden gems. Built by ByteVoyagers with Flask, SQLite, JavaScript and Leaflet.
 
-[Plan a trip](https://abdelrahman22.pythonanywhere.com/) · [Open the eight-slide pitch](https://abdelrahman22.pythonanywhere.com/demo) · [Watch the 35-second walkthrough](static/demo/walkthrough.mp4) · [Presenter notes](PITCH.md) · [Download the QR code](static/demo/qr.png)
+[Home](https://abdelrahman22.pythonanywhere.com/) | [Plan a trip](https://abdelrahman22.pythonanywhere.com/plan) · [Open the eight-slide pitch](https://abdelrahman22.pythonanywhere.com/demo) · [Watch the 35-second walkthrough](static/demo/walkthrough.mp4) · [Presenter notes](PITCH.md) · [Download the QR code](static/demo/qr.png)
 
 ![TripBuddy's three-stop Cairo itinerary with a numbered map, time and budget](static/demo/route.jpg)
+
+Home introduces the project, explains how to plan and links to the guide, nearby search, assistant and community. Choose **Try this itinerary** for a six-hour sample at `/plan?example=cairo`. The example leaves your saved preferences unchanged. Scroll effects are optional and respect reduced motion.
 
 Set a budget and available hours, reserve extra expenses, choose interests and generate a trip. Edit trip keeps the previous choices. The planner requires JavaScript.
 
