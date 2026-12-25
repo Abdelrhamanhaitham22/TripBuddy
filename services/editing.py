@@ -1,5 +1,5 @@
 from services.budget import RATES
-from services.planner import distance_km, summarize, transfer_minutes
+from services.planner import distance_km, summarize, transfer, transport_mode
 
 
 def number(form, key, minimum, maximum):
@@ -37,21 +37,22 @@ def selected_days(form, guide, days):
     return schedule
 
 
-def timed_visits(schedule, minutes):
+def timed_visits(schedule, limits):
     itinerary = []
     for day, visits in enumerate(schedule, 1):
-        remaining = minutes
+        remaining = limits["available_minutes"]
         for index, place in enumerate(visits):
-            transfer = transfer_minutes(distance_km(visits[index - 1], place)) if index else 0
-            remaining -= transfer + place["duration_minutes"]
+            leg = transfer(distance_km(visits[index - 1], place), limits["transport"]) if index else {"travel_minutes": 0}
+            remaining -= leg["travel_minutes"] + place["duration_minutes"]
             if remaining < 0:
                 raise ValueError(f"Day {day} exceeds your time limit including transfers.")
-            itinerary.append(place | {"day": day, "travel_minutes": transfer})
+            itinerary.append(place | leg | {"day": day})
     return itinerary
 
 
 def rebuild(form, guide):
     limits = {
+        "transport": transport_mode(form),
         "rates": {key: number(form, key, 0, 999999999) if key in form else 0 for key in RATES},
         "days": number(form, "days", 1, 7),
         "available_minutes": number(form, "daily_minutes", 1, 1440),
@@ -59,7 +60,7 @@ def rebuild(form, guide):
         "extra_expenses": number(form, "extras", 0, 999999999),
     }
     schedule = selected_days(form, guide, limits["days"])
-    plan = summarize(timed_visits(schedule, limits["available_minutes"]), limits)
+    plan = summarize(timed_visits(schedule, limits), limits)
     if plan["expenses"]["remaining"] < 0:
         raise ValueError("Estimated expenses exceed the trip budget.")
     return plan

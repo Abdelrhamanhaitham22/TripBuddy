@@ -3,8 +3,17 @@ from math import asin, ceil, cos, radians, sin, sqrt
 from services.budget import expenses, remaining_for_visits
 
 EARTH_RADIUS_KM = 6371
-SPEED_KMH = 15
-TRANSFER_MINUTES = 10
+# Planning assumptions (km/h, overhead minutes), independent of live routes or fares.
+TRAVEL = {"Walking": (4, 2), "Public transit": (18, 15), "Taxi": (20, 5), "Car": (20, 12)}
+DEFAULT_MODE = "No preference"
+MODES = (DEFAULT_MODE, *TRAVEL)
+
+
+def transport_mode(fields):
+    mode = fields.get("transport", DEFAULT_MODE)
+    if mode not in MODES:
+        raise ValueError("Choose a listed transport option.")
+    return mode
 
 
 def distance_km(origin, destination):
@@ -15,19 +24,32 @@ def distance_km(origin, destination):
     return 2 * EARTH_RADIUS_KM * asin(sqrt(min(1, chord)))
 
 
-def transfer_minutes(distance):
-    return TRANSFER_MINUTES + ceil(distance * 60 / SPEED_KMH)
+def transfer(distance, mode):
+    options = {
+        name: overhead + ceil(distance * 60 / speed)
+        for name, (speed, overhead) in TRAVEL.items()
+    }
+    minutes = 10 + ceil(distance * 60 / 15) if mode == DEFAULT_MODE else options[mode]
+    return {
+        "travel_minutes": minutes,
+        "transfer": {
+            "km": round(distance, 2),
+            "options": options,
+            "suggestion": "Walking" if distance <= 1.5 else "Public transit",
+        },
+    }
 
 
-def next_stop(candidates, previous, minutes, funds):
+def next_stop(candidates, previous, limits, mode):
+    minutes, funds = limits
     options = []
     for place in candidates:
         if place["entry_fee"] > funds:
             continue
         distance = distance_km(previous, place)
-        travel = transfer_minutes(distance)
-        if travel + place["duration_minutes"] <= minutes:
-            options.append((distance, place | {"travel_minutes": travel}))
+        leg = transfer(distance, mode)
+        if leg["travel_minutes"] + place["duration_minutes"] <= minutes:
+            options.append((distance, place | leg))
     # The guide order breaks distance ties.
     if not options:
         return None
@@ -71,7 +93,7 @@ def itinerary_for(candidates, preferences, funds):
     for day, first in enumerate(starts, 1):
         minutes = preferences["available_minutes"] - first["duration_minutes"]
         itinerary.append(first | {"day": day, "travel_minutes": 0})
-        while stop := next_stop(remaining, itinerary[-1], minutes, funds - fare):
+        while stop := next_stop(remaining, itinerary[-1], (minutes, funds - fare), preferences["transport"]):
             itinerary.append(stop | {"day": day})
             remaining = [place for place in remaining if place["id"] != stop["id"]]
             funds -= stop["entry_fee"] + fare
@@ -93,6 +115,7 @@ def summarize(itinerary, preferences):
         "itinerary": itinerary,
         "days": preferences["days"],
         "daily_minutes": preferences["available_minutes"],
+        "transport": preferences["transport"],
         "rates": preferences["rates"],
         "expenses": expenses(preferences, itinerary),
         "visit_minutes": visits,

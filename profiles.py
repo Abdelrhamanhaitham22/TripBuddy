@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 from auth import database
 from database import library, travelers
 from services.budget import RATES
+from services.planner import DEFAULT_MODE, MODES
 
 profiles = Blueprint("profiles", __name__)
 CATEGORIES = {
@@ -12,7 +13,7 @@ CATEGORIES = {
 }
 OPTIONS = {
     "avatar": ("🐫 Camel", "⛵ Sailboat", "🌴 Palm", "🦅 Eagle", "☀️ Sun"),
-    "transport": ("No preference", "Walking", "Public transit", "Taxi", "Car"),
+    "transport": MODES,
     "language": ("English", "Arabic"),
     "currency": ("EGP", "USD", "EUR", "GBP", "SAR", "AED"),
 }
@@ -23,10 +24,12 @@ DEFAULTS = {"budget": 1500, "interests": ["history", "culture"]}
 
 def planner_defaults():
     if not current_user.is_authenticated:
-        return dict(DEFAULTS, categories=CATEGORIES, rates=RATES)
+        return dict(DEFAULTS, categories=CATEGORIES, rates=RATES, modes=MODES, transport=DEFAULT_MODE)
     saved = travelers.profile(database(), current_user.user_id) or DEFAULTS
     favorites = library.favorite_ids(database(), current_user.user_id)
     return {
+        "modes": MODES,
+        "transport": saved.get("transport", DEFAULT_MODE),
         "rates": RATES,
         "categories": CATEGORIES,
         "favorite_ids": sorted(key for key in favorites if isinstance(key, int)),

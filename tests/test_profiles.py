@@ -16,6 +16,7 @@ def test_preferences_survive_new_login_and_fill_planner(signed_in):
     post(signed_in, "/login", **LOGIN)
     home = signed_in.get("/")
     assert home.cache_control.no_store
+    assert "selected>Taxi</option>" in home.text
     assert 'name="budget" min="0" required value="0"' in home.text
     assert 'value="nature" checked' in home.text
     assert 'value="history" checked' not in home.text

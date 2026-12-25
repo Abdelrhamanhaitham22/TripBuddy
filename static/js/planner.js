@@ -61,6 +61,7 @@ function tripControl(plan, trip) {
 function tripRequest() {
   const fields = new FormData(form);
   return {
+    transport: fields.get("transport"),
     food_daily: Number(fields.get("food_daily")),
     lodging_nightly: Number(fields.get("lodging_nightly")),
     per_transfer: Number(fields.get("per_transfer")),
@@ -89,14 +90,24 @@ function visitSummary(stop) {
   return duration(stop.duration_minutes) + " · " + admission;
 }
 
-function stopCard(stop, index, stops) {
+function showTransfer(element, stop, mode) {
+  element.hidden = !stop.transfer;
+  if (!stop.transfer) return;
+  const {km, options, suggestion} = stop.transfer;
+  const label = mode === "No preference" ? "General estimate" : mode;
+  element.querySelector("summary").textContent =
+    label + " / " + duration(stop.travel_minutes) + " / " + km + " km straight-line";
+  const alternatives = Object.entries(options).map(([name, minutes]) => name + " " + duration(minutes));
+  element.querySelector("p").textContent =
+    "Consider " + suggestion.toLowerCase() + ". Compare estimated times: " + alternatives.join(" / ");
+}
+
+function stopCard(stop, index, stops, mode) {
   const card = document.querySelector("#stop").content.cloneNode(true);
   const label = card.querySelector(".day-label");
   label.hidden = index > 0 && stops[index - 1].day === stop.day;
   label.textContent = "Day " + stop.day;
-  const transfer = card.querySelector(".transfer");
-  transfer.hidden = !stop.travel_minutes;
-  transfer.textContent = duration(stop.travel_minutes) + " transfer";
+  showTransfer(card.querySelector(".transfer"), stop, mode);
   card.querySelector("img").src = stop.image_url;
   card.querySelector("strong").hidden = !stop.is_hidden_gem;
   card.querySelector("h3").textContent = stop.name;
@@ -177,7 +188,7 @@ function displayPlan(plan, trip) {
   displayUsage(plan);
   if (saveActions) tripControl(plan, trip);
   displayExpenses(plan.expenses);
-  results.querySelector("ol").replaceChildren(...plan.itinerary.map(stopCard));
+  results.querySelector("ol").replaceChildren(...plan.itinerary.map((stop, i, stops) => stopCard(stop, i, stops, plan.transport)));
   showPanel(results);
   if (window.showTripMap && window.L) return showTripMap(plan.itinerary);
   const warning = results.querySelector("#map-status");
