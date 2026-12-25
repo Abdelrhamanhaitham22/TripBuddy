@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Review reports{% endblock %}
+{% block assets %}
+  <link rel="stylesheet" href="{{ asset_url('css/community.css') }}">
+{% endblock %}
+{% block content %}
+<main class="community" id="content" tabindex="-1">
+  <a href="{{ url_for('community.page') }}">← Community</a>
+  <h1>Review reports</h1>
+  <p>Newest posts first. Each decision applies to all reports on that post.</p>
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% for post in entries %}
+    <div class="post">
+      <strong>{{ post.total }} {{ 'report' if post.total == 1 else 'reports' }} · {{ post.reasons|replace(',', ' · ') }}</strong>
+      <small>First reported {{ post.since }} UTC</small>
+      {% if post.edited %}<p class="notice">Review edited since it was reported. Check the current text.</p>{% endif %}
+      <h2>{{ post.kind|capitalize }} by @{{ post.username }}</h2>
+      {% if post.rating %}{{ post.rating }}/5{% endif %}
+      {% if post.place in places %}<a href="{{ url_for('place', key=post.place) }}">{{ places[post.place].name }}</a>{% endif %}
+      {% if post.kind in ('question', 'answer') %}
+        <a href="{{ url_for('community.thread', number=post.question_id or post.id) }}">View conversation</a>
+      {% endif %}
+      <p dir="auto">{{ post.body }}</p>
+      <form method="post" action="{{ url_for('community.reports') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="latest" value="{{ post.latest }}">
+        <input type="hidden" name="revision" value="{{ post.revision }}">
+        <button class="keep" name="decision" value="keep">Keep post and clear reports</button>
+        <details>
+          <summary>Remove post</summary>
+          <button name="decision" value="remove">Permanently remove this {{ post.kind }}{% if post.kind == 'question' %} and all its answers{% endif %}</button>
+        </details>
+      </form>
+    </div>
+  {% else %}
+    <p class="post">No pending reports on this page.</p>
+  {% endfor %}
+  {% if cursor %}<a href="{{ url_for('community.reports', before=cursor) }}">Older posts →</a>{% endif %}
+</main>
+{% endblock %}

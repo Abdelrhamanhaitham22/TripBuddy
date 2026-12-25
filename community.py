@@ -1,8 +1,9 @@
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from auth import database
 from database import community as posts
+from database import moderation
 from database.limits import reserve_attempt
 from services.explore import directory
 
@@ -128,3 +129,50 @@ def reply(number):
     except LookupError:
         abort(404)
     return redirect(url_for("community.thread", number=question), 303)
+
+
+@community.context_processor
+def reporting_options():
+    return {"report_reasons": moderation.REASONS}
+
+
+@community.post("/community/<number>/report")
+@login_required
+def flag(number):
+    target = post_number(number)
+    reporter = current_user.user_id
+    buckets = [(f"reports:user:{reporter}", 6), (f"reports:address:{request.remote_addr}", 30)]
+    if not reserve_attempt(database(), buckets):
+        flash("Reporting limit reached. Try again in 15 minutes.")
+        return board(place_options()), 429
+    try:
+        sent = moderation.report(database(), reporter, target, request.form.get("reason"))
+    except ValueError:
+        abort(400)
+    flash("Report sent for review." if sent else "Already reported or unavailable.")
+    return redirect(url_for("community.page"), 303)
+
+
+@community.route("/community/reports", methods=["GET", "POST"])
+@login_required
+def reports():
+    if current_user.role != "admin":
+        abort(403)
+    if request.method == "POST":
+        return decide()
+    entries, cursor = moderation.queue(database(), page_cursor())
+    return render_template("reports.html", entries=entries, cursor=cursor, places=place_options())
+
+
+def decide():
+    snapshot = (post_number(request.form.get("latest", "")), post_number(request.form.get("revision", "")))
+    decision = request.form.get("decision")
+    try:
+        moderation.resolve(database(), current_user.user_id, snapshot, decision)
+    except ValueError:
+        abort(400)
+    except LookupError:
+        flash("Reports or content changed. Check the updated queue before deciding.")
+    else:
+        flash("Post removed." if decision == "remove" else "Post kept and reports cleared.")
+    return redirect(url_for("community.reports"), 303)

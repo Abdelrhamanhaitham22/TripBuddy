@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_remove_post.html" import remove_post with context %}
+{% from "_post_actions.html" import post_actions with context %}
 {% block title %}Community question{% endblock %}
 {% block assets %}
   <link rel="stylesheet" href="{{ asset_url('css/community.css') }}">
@@ -13,7 +13,7 @@
     <small>{{ question.created }} UTC</small>
     {% if place %}<a href="{{ url_for('place', key=place.id) }}">{{ place.name }}</a>{% endif %}
     <p dir="auto">{{ question.body }}</p>
-    {{ remove_post(question, 'question') }}
+    {{ post_actions(question, 'question') }}
   </div>
   {% if current_user.is_authenticated %}
     <form class="composer" method="post" action="{{ url_for('community.reply', number=question.id) }}">
@@ -34,7 +34,7 @@
       <strong>@{{ reply.username }}</strong>
       <small>{{ reply.created }} UTC</small>
       <p dir="auto">{{ reply.body }}</p>
-      {{ remove_post(reply, 'answer') }}
+      {{ post_actions(reply, 'answer') }}
     </div>
   {% else %}
     <p>No answers on this page yet.</p>

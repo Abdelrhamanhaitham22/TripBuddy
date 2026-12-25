@@ -19,3 +19,8 @@
 .post a { display: inline-block; margin-top: 12px; }
 .post svg { vertical-align: middle; }
 .post :is(summary, button), .community [role=alert] { color: #a32b0e; text-align: start; font-size: 14px; }
+
+.post details { margin-top: 14px; }
+.post .report :is(summary, button), .post .keep { color: var(--teal); font-weight: 700; }
+.post .report button, .post .keep { padding: 10px 16px; border-radius: 12px; background: var(--mint); }
+.community .notice { border-left: 4px solid var(--teal); padding: 12px; background: var(--mint); }
