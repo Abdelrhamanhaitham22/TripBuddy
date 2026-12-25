@@ -87,6 +87,18 @@ label, legend { font-weight: 630; }
 small, .note, .transfer { font-size: 13px; font-weight: 430; color: var(--muted); }
 .field, .choice, .gems { border: 1px solid var(--line); border-radius: 12px; }
 .field { padding: 0 15px; margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+#planner select {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  padding: 0 8px;
+}
 .field svg { color: var(--teal); }
 input[type=number] {
   width: 100%;

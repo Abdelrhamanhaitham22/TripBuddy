@@ -22,6 +22,7 @@
         {% endif %}
       </form>
       <p>{{ trip.date }} UTC · {{ trip.total_minutes }} min</p>
+      {% if trip.transport is defined %}<p>Transport preference / {{ trip.transport }}</p>{% endif %}
       {% include "_trip_days.html" %}
       {% if trip.expenses.food is defined %}
         <p>Food {{ trip.expenses.food }} / Lodging {{ trip.expenses.lodging }} / Transport {{ trip.expenses.transport }} EGP</p>

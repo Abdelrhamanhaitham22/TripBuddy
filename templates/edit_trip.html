@@ -15,6 +15,9 @@
                  value="{{ request.form.get(key, initial) }}">
         </label>
       {% endfor %}
+      {% with transport=request.form.get('transport', trip.transport|default(modes[0])) %}
+        {% include "_transport.html" %}
+      {% endwith %}
       {% for key, label in rates.items() %}
         <label>{{ label }} (EGP)
           <input type="number" required min="0" max="999999999" name="{{ key }}"

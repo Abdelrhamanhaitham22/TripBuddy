@@ -7,7 +7,7 @@ from database import library
 from database.guide import guide_entries
 from services.budget import RATES
 from services import editing, explore
-from services.planner import trip_plan
+from services.planner import MODES, trip_plan
 
 saved = Blueprint("saved", __name__)
 PLACE = "<int(max=9223372036854775807):place>"
@@ -82,7 +82,7 @@ def edit_trip(trip_id):
             error = str(problem)
         else:
             return redirect(url_for(".collection", open=trip_id, _anchor=f"trip-{trip_id}"), 303)
-    return render_template("edit_trip.html", title="Edit itinerary", error=error, guide=guide, rates=RATES,
+    return render_template("edit_trip.html", title="Edit itinerary", error=error, guide=guide, rates=RATES, modes=MODES,
                            trip=trip, rows=editing.slots(trip, guide, request.form)), 400 if error else 200
 
 
@@ -131,6 +131,7 @@ def trip_snapshot(plan):
     keys = ("day", "id", "name", "entry_fee", "duration_minutes", "travel_minutes", "opening_hours", "visit_notes")
     return {
         "itinerary": [{key: stop[key] for key in keys} for stop in stops],
+        "transport": plan["transport"],
         "rates": plan["rates"],
         "days": plan["days"],
         "daily_minutes": plan["daily_minutes"],

@@ -147,7 +147,7 @@ def test_public_guide_exposes_only_flagged_places_as_gems(client):
 
 
 @pytest.mark.parametrize("payload", [
-    {"food_daily": True}, {"lodging_nightly": -1}, {"per_transfer": 0.5},
+    {"transport": []}, {"transport": "Plane"}, {"food_daily": True}, {"lodging_nightly": -1}, {"per_transfer": 0.5},
     {"food_daily": 101, "days": 2}, {"budget": 1000000000},
     [], {}, {"budget": -1}, {"budget": True}, {"budget": 10.5},
     {"available_hours": 0}, {"available_hours": 24.01}, {"available_hours": "2"},
@@ -214,6 +214,18 @@ def test_gem_then_nearest_affordable_visit_including_transfer(client, minutes, b
     assert trip["travel_minutes"] == {2: 15, 14: 18}[ids[1]]
     assert trip["total_minutes"] == {2: 195, 14: 168}[ids[1]]
     assert trip["remaining_minutes"] == minutes - trip["total_minutes"]
+
+
+def test_transport_selection_changes_which_visits_fit(client):
+    request = dict(budget=650, available_hours=3.25, interests=["history", "culture"],
+                   include_hidden_gems=True)
+    taxi = client.post("/api/plan", json=dict(request, transport="Taxi")).json
+    walking = client.post("/api/plan", json=dict(request, transport="Walking")).json
+    leg = taxi["itinerary"][1]
+    assert leg["id"] == 2 and leg["transfer"]["suggestion"] == "Walking"
+    assert leg["travel_minutes"] == leg["transfer"]["options"]["Taxi"] <= 15
+    assert leg["transfer"]["options"]["Walking"] > 15
+    assert 2 not in [stop["id"] for stop in walking["itinerary"]]
 
 
 def test_decimal_hours_preserve_whole_minutes_and_expense_breakdown(client):

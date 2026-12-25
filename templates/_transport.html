@@ -1,0 +1,7 @@
+<label>Transport
+  <select name="transport">
+    {% for mode in modes %}
+      <option{% if mode == transport %} selected{% endif %}>{{ mode }}</option>
+    {% endfor %}
+  </select>
+</label>

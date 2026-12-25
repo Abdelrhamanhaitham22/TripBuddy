@@ -2,7 +2,7 @@ from flask import Blueprint, current_app, request
 
 from database.guide import guide_entries
 from services.budget import RATES
-from services.planner import trip_plan
+from services.planner import transport_mode, trip_plan
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -51,6 +51,7 @@ def preferences(payload, guide):
     if extras > budget:
         raise ValueError("Extra expenses cannot exceed the budget.")
     return {
+        "transport": transport_mode(payload),
         "rates": {key: amount(payload.get(key, 0), key) for key in RATES},
         "days": days,
         "budget": budget,

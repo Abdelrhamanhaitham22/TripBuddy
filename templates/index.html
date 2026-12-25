@@ -19,7 +19,7 @@
     <div class="fields">
       <label>Total budget
         <span class="field">{{ icon('wallet') }}
-          <input type="number" name="budget" max="999999999" min="0" required value="{{ budget }}"> EGP
+          <input type="number" name="budget" min="0" required value="{{ budget }}" max="999999999"> EGP
         </span>
       </label>
       <label>Days
@@ -37,9 +37,10 @@
       </label>
     </div>
     <details>
-      <summary>Budget details (optional)</summary>
-      <p class="note">Enter your estimates in EGP. Count one fewer night than days and one transfer between consecutive stops each day. Leave blank to exclude a cost.</p>
+      <summary>Budget &amp; transport (optional)</summary>
+      <p class="note">Enter your estimates in EGP. Count one fewer night than days and one transfer between consecutive stops each day. Leave blank to exclude a cost. For walking, leave the transfer allowance blank.</p>
       <div class="fields">
+        {% include "_transport.html" %}
         {% for key, label in rates.items() %}
           <label>{{ label }}
             <span class="field"><input type="number" name="{{ key }}" min="0" max="999999999" placeholder="0"> EGP</span>
@@ -116,12 +117,12 @@
       <p id="map-status" role="status" hidden></p>
       <div id="daily-summary"></div>
       <ol></ol>
-      <p class="note">Estimates include transfers between stops. Check opening hours and admission prices before visiting.</p>
+      <p class="note">Transfers use straight-line distances and assumed speeds. Check actual routes, walkability, transit availability and fares locally. Check opening hours and admission prices before visiting.</p>
     </div>
   </section>
   <template id="stop">
     <li>
-      <p class="transfer"></p>
+      <details class="transfer"><summary></summary><p></p></details>
       <article>
         <b class="day-label" hidden></b>
         <img alt="" width="76" height="76">
