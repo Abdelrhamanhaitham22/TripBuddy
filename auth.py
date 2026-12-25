@@ -4,7 +4,7 @@ from flask import Blueprint, current_app, redirect, render_template, request, se
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
-from api import plan
+from api import conversion, plan
 from database import accounts
 from database.limits import reserve_attempt
 
@@ -22,8 +22,9 @@ def configure_auth(app):
     login.login_message = None
     login.user_loader(lambda session_id: accounts.lookup(database(), session_id))
     csrf = CSRFProtect(app)
-    # The public planner is stateless and accepts JSON without a user session.
+    # Both public calculations are stateless and accept JSON without a user session.
     csrf.exempt(plan)
+    csrf.exempt(conversion)
     app.register_blueprint(auth)
 
 

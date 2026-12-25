@@ -2,9 +2,26 @@ from flask import Blueprint, current_app, request
 
 from database.guide import guide_entries
 from services.budget import RATES
+from services.currency import RateCache, RatesUnavailable, convert
 from services.planner import transport_mode, trip_plan
 
 api = Blueprint("api", __name__, url_prefix="/api")
+
+
+@api.record_once
+def configure_currency(state):
+    state.app.extensions["tripbuddy_rates"] = RateCache()
+
+
+@api.post("/convert")
+def conversion():
+    request.max_content_length = current_app.config["PLAN_REQUEST_BYTES"]
+    try:
+        return convert(request.get_json(silent=True), current_app.extensions["tripbuddy_rates"])
+    except ValueError as error:
+        return {"error": str(error)}, 400
+    except RatesUnavailable:
+        return {"error": "Currency estimates are temporarily unavailable. You can still plan in EGP."}, 503
 
 
 def amount(raw, field):
