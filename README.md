@@ -114,9 +114,17 @@ Users can change passwords and delete accounts under **Account**. Only the hosti
 
 For an upgrade, take a private backup before replacing files. Install the updated requirements, generate a private signing key once and run `python -m database.migrate` before reloading. Never publish the database, snapshots or key. Without a key file, the app generates a temporary key for that process and restarting invalidates logins. Use HTTPS in production. The development server allows local HTTP cookies.
 
+### Phase 12 profiles and private trips
+
+Sign in and open **Account → Profile & preferences**. Budget and interests prefill the planner. Transport, language and currency are stored preferences. Estimates still use EGP and the same transfer model. Profiles start private. Publishing exposes only the username, display name, avatar and bio at `/travelers/USERNAME`. Clear the publishing checkbox and save to unpublish.
+
+Use **Save trip** on a generated route or **Add favorite** on a stop. Open **Account → Saved trips & places** to review or remove them. Each account can keep 50 distinct day trip snapshots with their original estimates. Favorites follow the current guide. Account deletion removes the profile and both collections.
+
+Back up the database and application before upgrading. Keep the existing session key. Run `python -m database.migrate` to apply versions 4 and 5 before reloading. No new packages, keys or external services are required.
+
 ### Initial deployment
 
-Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py auth.py profiles.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
+Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py auth.py profiles.py library.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
 
 In the hosting Bash console run
 

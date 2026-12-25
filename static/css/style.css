@@ -349,3 +349,18 @@ details p { margin-top: 8px; }
 .account select, .account textarea { background: white; resize: vertical; }
 .account [role=status] { padding: 12px; background: var(--mint); border-radius: 10px; }
 .account input[type=checkbox] { flex: none; }
+.saved-place, .save-actions { display: flex; gap: 14px; align-items: center; }
+.saved-place img { border-radius: 12px; }
+.saved-place button, .saved-trip button { font-size: 14px; color: #a32b0e; }
+.saved-trip p { margin-top: 10px; }
+.save-actions { margin: 16px 0; justify-content: space-between; flex-wrap: wrap; }
+.save-actions a { color: var(--teal); font-size: 14px; font-weight: 600; }
+.favorite, #save-trip {
+  grid-column: 1 / -1;
+  justify-self: start;
+  border-radius: 10px;
+  background: var(--mint);
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.favorite[aria-pressed=true], #save-trip:disabled { background: var(--teal); color: white; }

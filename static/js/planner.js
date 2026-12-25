@@ -7,6 +7,57 @@ const submitButton = form.querySelector("button");
 const another = document.querySelector("#another");
 const routeError = document.querySelector("#route-error");
 
+const saveActions = document.querySelector(".save-actions");
+const favorites = new Set(JSON.parse(saveActions?.dataset.favorites ?? "[]"));
+const saveError = document.querySelector("#save-error");
+
+async function updateLibrary(url, method, payload) {
+  saveError.hidden = true;
+  results.inert = true;
+  try {
+    const response = await fetch(url, {
+      method, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000),
+      headers: {"Content-Type": "application/json", "X-CSRFToken": saveActions.dataset.token},
+    });
+    if (response.status === 204) return true;
+    saveError.textContent = response.headers.get("Content-Type")?.includes("application/json")
+      ? (await response.json()).error : "Refresh and sign in again to save changes.";
+  } catch (error) {
+    if (!["TypeError", "TimeoutError", "SyntaxError"].includes(error.name)) throw error;
+    saveError.textContent = "Could not confirm your change. Check Saved trips & places.";
+  } finally {
+    results.inert = false;
+  }
+  saveError.hidden = false;
+  saveError.scrollIntoView({block: "nearest"});
+  return false;
+}
+
+function favoriteControl(button, id) {
+  const active = favorites.has(id);
+  button.textContent = active ? "Remove favorite" : "Add favorite";
+  button.setAttribute("aria-pressed", String(active));
+  button.onclick = async () => {
+    if (!await updateLibrary("/api/favorites/" + id, active ? "DELETE" : "POST")) return;
+    if (active) favorites.delete(id);
+    else favorites.add(id);
+    favoriteControl(button, id);
+  };
+}
+
+function tripControl(plan, trip) {
+  const button = document.querySelector("#save-trip");
+  saveError.hidden = true;
+  button.disabled = false;
+  button.textContent = "Save trip";
+  button.onclick = async () => {
+    const payload = {...trip, stop_ids: plan.itinerary.map(stop => stop.id)};
+    if (!await updateLibrary(button.dataset.url, "POST", payload)) return;
+    button.textContent = "Trip saved";
+    button.disabled = true;
+  };
+}
+
 function tripRequest() {
   const fields = new FormData(form);
   return {
@@ -46,6 +97,7 @@ function stopCard(stop) {
   card.querySelector(".description").textContent = stop.description;
   card.querySelector(".hours").textContent = stop.opening_hours;
   card.querySelector(".notes").textContent = stop.visit_notes;
+  if (saveActions) favoriteControl(card.querySelector(".favorite"), stop.id);
   return card;
 }
 
@@ -89,6 +141,7 @@ function displayPlan(plan, trip) {
   window.clearTripMap?.();
   displayRouteOptions(plan, trip);
   displayUsage(plan);
+  if (saveActions) tripControl(plan, trip);
   results.querySelector("#fees").textContent = money(plan.expenses.entry_fees);
   results.querySelector("#extras").textContent = money(plan.expenses.extra_expenses);
   results.querySelector("#total").textContent = money(plan.expenses.total);

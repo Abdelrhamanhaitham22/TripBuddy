@@ -2,7 +2,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user, login_required
 
 from auth import database
-from database import travelers
+from database import library, travelers
 
 profiles = Blueprint("profiles", __name__)
 CATEGORIES = {
@@ -21,11 +21,15 @@ DEFAULTS = {"budget": 1500, "interests": ["history", "culture"]}
 
 
 def planner_defaults():
-    saved = travelers.profile(database(), current_user.user_id) if current_user.is_authenticated else None
+    if not current_user.is_authenticated:
+        return dict(DEFAULTS, categories=CATEGORIES)
+    saved = travelers.profile(database(), current_user.user_id) or DEFAULTS
+    places = library.favorites(database(), current_user.user_id)
     return {
         "categories": CATEGORIES,
-        "budget": (saved or DEFAULTS)["budget"],
-        "interests": (saved or DEFAULTS)["interests"],
+        "favorite_ids": [place["id"] for place in places],
+        "budget": saved["budget"],
+        "interests": saved["interests"],
     }
 
 
