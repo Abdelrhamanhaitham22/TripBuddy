@@ -4,8 +4,10 @@ from pathlib import Path
 
 from flask import Flask, redirect, render_template, request, url_for
 
-from api import GuideUnavailable, api, guide_entries
+from api import api
+from catalog import catalog
 from config import Development, Production
+from database.guide import GuideUnavailable, guide_entries
 
 
 def asset_version(path):
@@ -59,6 +61,7 @@ def create_app(config=Production):
     app = Flask(__name__)
     app.config.from_object(config)
     app.register_blueprint(api)
+    app.register_blueprint(catalog)
     app.after_request(response_headers)
     configure_assets(app)
 

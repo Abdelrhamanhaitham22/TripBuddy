@@ -1,44 +1,9 @@
-import sqlite3
-from contextlib import closing
-
 from flask import Blueprint, current_app, request
 
+from database.guide import guide_entries
 from services.planner import trip_plan
 
 api = Blueprint("api", __name__, url_prefix="/api")
-
-
-class GuideUnavailable(Exception):
-    """The guide cannot supply attractions for planning."""
-
-
-def guide_entries():
-    uri = current_app.config["DATABASE"].as_uri() + "?mode=ro"
-    try:
-        with closing(sqlite3.connect(uri, uri=True)) as db:
-            db.row_factory = sqlite3.Row
-            rows = db.execute("""
-                SELECT id, name, category, description, latitude, longitude, entry_fee,
-                       duration_minutes, is_hidden_gem, image_url, opening_hours,
-                       visit_notes, source_url, coordinate_source, verified_at
-                FROM active_attractions ORDER BY id
-            """)
-            guide = [dict(row, is_hidden_gem=bool(row["is_hidden_gem"])) for row in rows]
-    except sqlite3.DatabaseError as error:
-        raise GuideUnavailable("Cannot read the attraction database") from error
-    if not guide:
-        raise GuideUnavailable("The attractions table is empty")
-    return guide
-
-
-@api.get("/attractions")
-def attractions():
-    return guide_entries()
-
-
-@api.get("/hidden-gems")
-def hidden_gems():
-    return [place for place in guide_entries() if place["is_hidden_gem"]]
 
 
 def amount(raw, field):
@@ -56,6 +21,24 @@ def selected_categories(interests, guide):
     return set(interests)
 
 
+def available_minutes(payload):
+    hours = payload.get("available_hours")
+    if type(hours) not in (int, float) or not 0 < hours <= 24:
+        raise ValueError("Choose more than zero and at most 24 hours.")
+    # Keep exact minute boundaries such as 2.05 hours despite binary rounding.
+    return int(round(hours * 60, 10))
+
+
+def route_options(payload):
+    gems = payload.get("include_hidden_gems", False)
+    if not isinstance(gems, bool):
+        raise ValueError("include_hidden_gems must be true or false.")
+    variation = payload.get("variation", 0)
+    if type(variation) is not int or variation < 0:
+        raise ValueError("Choose a nonnegative whole number for variation.")
+    return {"variation": variation, "include_hidden_gems": gems}
+
+
 def preferences(payload, guide):
     if not isinstance(payload, dict):
         raise ValueError("Send a JSON object with budget, available_hours and interests.")
@@ -63,28 +46,18 @@ def preferences(payload, guide):
     extras = amount(payload.get("extra_expenses", 0), "extra_expenses")
     if extras > budget:
         raise ValueError("Extra expenses cannot exceed the budget.")
-    hours = payload.get("available_hours")
-    if type(hours) not in (int, float) or not 0 < hours <= 24:
-        raise ValueError("Choose more than zero and at most 24 hours.")
-    gems = payload.get("include_hidden_gems", False)
-    if not isinstance(gems, bool):
-        raise ValueError("include_hidden_gems must be true or false.")
-    variation = payload.get("variation", 0)
-    if type(variation) is not int or variation < 0:
-        raise ValueError("Choose a nonnegative whole number for variation.")
     return {
-        "variation": variation,
-        "budget": budget, "extra_expenses": extras,
-        # Keep exact minute boundaries such as 2.05 hours despite binary rounding.
-        "available_minutes": int(round(hours * 60, 10)),
+        "budget": budget,
+        "extra_expenses": extras,
+        "available_minutes": available_minutes(payload),
+        **route_options(payload),
         "interests": selected_categories(payload.get("interests"), guide),
-        "include_hidden_gems": gems,
     }
 
 
 @api.post("/plan")
 def plan():
-    request.max_content_length = 8192
+    request.max_content_length = current_app.config["PLAN_REQUEST_BYTES"]
     payload = request.get_json(silent=True)
     guide = guide_entries()
     try:

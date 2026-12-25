@@ -25,6 +25,14 @@ def test_health_confirms_guide_is_ready(client):
     assert response.cache_control.no_store
 
 
+def test_plan_request_limit_accepts_exact_size_and_rejects_one_more_byte(client):
+    payload = b'{"budget":200,"available_hours":2,"interests":["nature"]}'
+    client.application.config["PLAN_REQUEST_BYTES"] = len(payload)
+    assert client.post("/api/plan", data=payload, content_type="application/json").status_code == 200
+    oversized = client.post("/api/plan", data=payload + b" ", content_type="application/json")
+    assert oversized.status_code == 413
+
+
 @pytest.mark.parametrize("failure", ["missing", "empty", "corrupt", "incompatible"])
 def test_unavailable_guide_reports_outage_without_creating_database(client, failure):
     path = client.application.config["DATABASE"]

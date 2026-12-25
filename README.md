@@ -99,9 +99,16 @@ Migration is repeatable. Run it before reloading a new release. Seeding also upg
 
 To roll back, stop database access, retain the current database and any SQLite sidecar files together in a separate directory, and restore the matching application release. Run `python -m database.snapshot restore ../before-upgrade.db` with the Phase 10 tools before switching back to older code. The command refuses to overwrite an existing database. Reload and check health, guide contents and planning before reopening access.
 
+### Phase 10 provider checks
+
+The current planner runs independently of these services. On December 25, 2026, the free PythonAnywhere console reached both hosts over HTTPS.
+
+- [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) returned a successful EGP feed from `https://open.er-api.com/v6/latest/EGP` without a key. Attribute the provider, cache daily updates and respect rate limits.
+- [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) shares a free allocation of 10,000 neurons per day. Cloudflare's accounts endpoint returned a missing-credentials response. This checks network access only. Model execution still needs an account ID and server-side token. Verify the free allocation before enabling inference.
+
 ### Initial deployment
 
-Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
+Upload `dist/tripbuddy.zip` into a new empty `tripbuddy` directory in the account home folder. To regenerate the archive locally, run `git archive --format=zip -o dist/tripbuddy.zip HEAD app.py api.py catalog.py services config.py templates static requirements.txt data database` after creating the dist directory and committing changes.
 
 In the hosting Bash console run
 
