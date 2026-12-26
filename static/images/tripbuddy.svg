@@ -1,5 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <circle cx="20" cy="20" r="20" fill="#fa792e"/>
-  <path d="M9 18 30 9l-9 22-3-10zM18 21 30 9" fill="none" stroke="white"
-    stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>TripBuddy</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .wing { fill: #38cdb8; }
+      .body { fill: #c6fff2; }
+      .eye { fill: #062f32; }
+    }
+  </style>
+  <circle cx="63" cy="18" r="14" fill="#ff812e"/>
+  <path class="wing" fill="#009889" d="M4 10Q39 10 54 41Q47 48 36 54Q14 44 4 10Z"/>
+  <path class="body" fill="#07565c" d="M2 68Q35 69 61 42Q74 29 88 41L99 42 86 49Q68 82 38 77Q25 88 6 93L22 76Z"/>
+  <circle class="eye" cx="77" cy="43" r="3.5" fill="white"/>
 </svg>

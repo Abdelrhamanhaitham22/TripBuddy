@@ -31,17 +31,7 @@ svg:where(:has(> use)) {
   align-items: center;
   gap: 10px;
 }
-.brand { color: #112f38; font-size: 24px; font-weight: 780; letter-spacing: -1.2px; }
-.brand span {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: white;
-  background: #fa792e;
-  border-radius: 50%;
-}
-.brand svg { transform: translate(-1px, 1px); stroke-width: 2.3; }
+.brand img { display: block; }
 h1 { margin: 0; font: 500 clamp(44px, 5.4vw, 76px)/1.06 Georgia, serif; letter-spacing: -.055em; }
 em { color: #ffbe83; }
 .hero {
@@ -506,7 +496,8 @@ nav a { color: #38505b; text-decoration: none; font-size: 14px; font-weight: 620
 @media (max-width: 960px) {
   :root { --bar: 104px; }
   .nav-inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 60px 44px; }
-  nav .brand { font-size: 21px; justify-self: start; }
+  nav .brand { justify-self: start; }
+  nav .brand img { width: 144px; height: 36px; }
   .session { grid-area: 1 / 2; }
   .session a { min-width: 80px; padding: 8px 14px; }
   .destinations { grid-column: 1 / -1; justify-content: space-between; gap: 10px; overflow-x: auto; white-space: nowrap; }
