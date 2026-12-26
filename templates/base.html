@@ -18,7 +18,7 @@
   <a class="skip" href="#content">Skip to content</a>
   <nav aria-label="Main">
     <div class="nav-inner">
-      <a class="brand" href="{{ url_for('home') }}"><span>{{ icon('send') }}</span>TripBuddy</a>
+      <a class="brand" href="{{ url_for('home') }}"><img src="{{ asset_url('images/tripbuddy-logo.svg') }}" alt="TripBuddy" width="160" height="40"></a>
       <div class="destinations">
         {{ destination('home', 'Home') }}
         {{ destination('planner', 'Plan a trip') }}
